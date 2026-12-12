@@ -2,7 +2,7 @@ package modelo;
 import java.util.ArrayList;
 import java.io.FileWriter;
 import java.io.PrintWriter;
-import java.io.IOExceptios;
+import java.io.IOException;
 
 
 public class Factura{
@@ -80,46 +80,47 @@ public class Factura{
     System.out.println(this.detalle);
     System.out.println("Total a pagar: $"+ this.total);
     */
-      // return "Cliente: " + nombreCliente + "\nTelefono: " + telefono + "\nForma de pago: " medioDePago + "\n" + detalle + "\nTotal a pagar: $"+ this.total ;
+    return "Cliente: " + nombreCliente + "\nTelefono: " + telefono + "\nForma de pago: "+ medioDePago + "\n" + detalle + "\nTotal a pagar: $"+ this.total ;
   }
   //se utiliza para poder llamar al atributo de la subclase seleccionado 
-  public static int cantidadRegistros(int posRegistro){
+  public static int cantidadRegistros(){
         return registro.size();
     }
-// metodo para guardar las facturas creadas en una subclase llamada registro, se pueden guardar hasta 10 facturas
   public static void guardar(Factura r){
       registro.add(r);
-      contaFacturas++
         
     }
   public static void terminarDia(){
     registro.clear();
+    vaciarArchivo("registro.txt");
+    contaFacturas=0;
   }
-  public Factura getposition(int eleccion){return registro.get(eleccion - 1);}
+  public static Factura getposition(int eleccion){return registro.get(eleccion - 1);}
 public String guardaArchivo(){
-  try{
-    PrintWriter marquez = new PrintWriter(new FileWriter("registro.txt", true))
+  try(PrintWriter marquez = new PrintWriter(new FileWriter("registro.txt", true))){
       // por gabriel garcia marquez que es un escritor, originalidad ja
       for(int i = contaFacturas;i<registro.size();i++){
-            marquez.println("FACTURA #" + contaFacturas + 1);
+            marquez.println("FACTURA #" + (i + 1));
             marquez.println("Cliente: " + registro.get(i).getNombreCliente());
             marquez.println("Telefono: " + registro.get(i).getTelefono());
             marquez.println("Forma de pago: " + registro.get(i).getMedioDePago());
             marquez.println(registro.get(i).getDetalle());
             marquez.println("Total: $" + registro.get(i).getTotal());
-            marquez.println("Ganancia: $" + registro.get(i).getGanancia();
-            marquez.println("=================================================================================");
+            marquez.println("Ganancia: $" + registro.get(i).getGanancia());
+            marquez.println("=".repeat(80));
             marquez.println();
             
       }
+    if(marquez.checkError()){return "Error al escribir en el archivo";}
     marquez.close();
+    contaFacturas= registro.size();
     return "Archivos guardados correctamente";
     }
   catch (IOException e){
     return "Error al guardar el archivo";
     }
   }
-public String vaciarArchivo(String nombre){
+public static String vaciarArchivo(String nombre){
   try{
   PrintWriter eliminador = new PrintWriter(nombre);
   eliminador.close();
