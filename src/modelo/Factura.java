@@ -1,5 +1,8 @@
 package modelo;
 import java.util.ArrayList;
+import java.io.FileWriter;
+import java.io.PrintWriter;
+import java.io.IOExceptios;
 
 
 public class Factura{
@@ -11,6 +14,7 @@ public class Factura{
   private int ganancia=0;
   private String medioDePago;
   private String detalle="";
+  private static int contaFacturas =0;
 // atributos de la claseeeeeee
   //cambiarlas de estaticas tipo string a tipo facturas, mirar a futuro..........o ya
   // el atributo detalle es para almacenar los productos en el metodo de agregaritem para que luego se impriman en la factura
@@ -34,23 +38,19 @@ public class Factura{
 
   public void agregarItem(Producto punto,int canti, int precioVenta){//me acorde de vectores :v
     if (punto == null) {
-        System.out.println("Producto inválido.");
-        return;
+        throw new IllegalArgumentException("Producto inválido.");
     }
 
     if (canti <= 0) {
-        System.out.println("La cantidad debe ser mayor que cero.");
-        return;
+        throw new IllegalArgumentException("La cantidad debe ser mayor que cero.");
     }
 
     if (canti > punto.getStock()) {
-        System.out.println("No hay suficiente stock disponible.");
-        return;
+        throw new IllegalArgumentException("No hay suficiente stock disponible.");
     }
 
     if (precioVenta < 0) {
-        System.out.println("Precio inválido.");
-        return;
+         throw new IllegalArgumentException("Precio inválido.");
     }
 
     int totalProducto = precioVenta * canti;
@@ -72,12 +72,15 @@ public class Factura{
     punto.registrarGanancia(gananciaProducto);
   } 
 
-  public void imprimir(){
+  public String imprimir(){
+    /*
     System.out.println("Cliente: " + this.nombreCliente);
     System.out.println("Telefono: " + this.telefono);
     System.out.println("Forma de pago: " + this.medioDePago);
     System.out.println(this.detalle);
-    System.out.println("Total a pagar: " + "$"+ this.total);
+    System.out.println("Total a pagar: $"+ this.total);
+    */
+      // return "Cliente: " + nombreCliente + "\nTelefono: " + telefono + "\nForma de pago: " medioDePago + "\n" + detalle + "\nTotal a pagar: $"+ this.total ;
   }
   //se utiliza para poder llamar al atributo de la subclase seleccionado 
   public static int cantidadRegistros(int posRegistro){
@@ -86,9 +89,45 @@ public class Factura{
 // metodo para guardar las facturas creadas en una subclase llamada registro, se pueden guardar hasta 10 facturas
   public static void guardar(Factura r){
       registro.add(r);
+      contaFacturas++
+        
     }
   public static void terminarDia(){
     registro.clear();
   }
   public Factura getposition(int eleccion){return registro.get(eleccion - 1);}
+public String guardaArchivo(){
+  try{
+    PrintWriter marquez = new PrintWriter(new FileWriter("registro.txt", true))
+      // por gabriel garcia marquez que es un escritor, originalidad ja
+      for(int i = contaFacturas;i<registro.size();i++){
+            marquez.println("FACTURA #" + contaFacturas + 1);
+            marquez.println("Cliente: " + registro.get(i).getNombreCliente());
+            marquez.println("Telefono: " + registro.get(i).getTelefono());
+            marquez.println("Forma de pago: " + registro.get(i).getMedioDePago());
+            marquez.println(registro.get(i).getDetalle());
+            marquez.println("Total: $" + registro.get(i).getTotal());
+            marquez.println("Ganancia: $" + registro.get(i).getGanancia();
+            marquez.println("=================================================================================");
+            marquez.println();
+            
+      }
+    marquez.close();
+    return "Archivos guardados correctamente";
+    }
+  catch (IOException e){
+    return "Error al guardar el archivo";
+    }
+  }
+public String vaciarArchivo(String nombre){
+  try{
+  PrintWriter eliminador = new PrintWriter(nombre);
+  eliminador.close();
+  return "el archivo se elimino exitosamente";
+  }
+catch(IOException e){
+  return "error al borrar el archivo";
+}
+  
+  }
 }
