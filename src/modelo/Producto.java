@@ -154,7 +154,9 @@ public final int getPrecioMinimo(){ return costoCompra+gananciaMinima;}
 
 //=====================ID====================
 public final int getID(){return ID;}
-    
+
+//=====================CONTADOR====================
+public final static int getContador(){return contadorId;}
 
 //=====================METODOS PRINCIPALES====================
 
