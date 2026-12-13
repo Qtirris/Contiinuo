@@ -29,4 +29,10 @@ public class Cliente {
     public String getTelefono(){
         return telefono;
     }
+
+    @Override
+    //Se retornan los datos en un formato especifico para luego guardarlo, para luego guardarlo en un archivo .txt
+    public String toString(){
+        return nombre + ";" + telefono;
+    }
 }
