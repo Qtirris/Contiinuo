@@ -57,6 +57,17 @@ public class Varios extends Producto {
         return nombreTipo.charAt(0) + nombreTipo.substring(1).toLowerCase();
     }
 
+
+    public String[] datosParaArchivo(){
+    return new String[]{
+        getNombre(), getUbicacion(), marca, especificacion,                             // param1
+        String.valueOf(getCostoCompra()), String.valueOf(getGananciaMinima()),
+        String.valueOf(getStock()), String.valueOf(getStockMinimo()),                   // param2
+        String.valueOf(original),                                                       // original
+        tipo.name()                                                                     // tipoVarios
+        };
+    }
+
     @Override
     public String detalle(){
         String detalle = tipoTexto() + ": " + getNombre() + "\n"

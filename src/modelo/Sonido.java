@@ -57,6 +57,16 @@ public class Sonido extends Producto {
         String texto= tipo.name().charAt(0)+tipo.name().substring(1).toLowerCase();
         return texto;
     }
+    public String[] datosParaArchivo(){
+        return new String[]{
+        getNombre(), getUbicacion(), marca,                                             // param1
+        String.valueOf(getCostoCompra()), String.valueOf(getGananciaMinima()),
+        String.valueOf(getStock()), String.valueOf(getStockMinimo()),
+        String.valueOf(potencia),                                                       // param2
+        String.valueOf(original), String.valueOf(microfono), String.valueOf(bateria),   // param3
+        tipo.name()                                                                     // tipoSonido
+    };
+}
 
     public String detalle(){
         String detalle = tipoSonidoTexto(tipo)+" " +getNombre()+ "\n"+"Marca: "+marca+ "\n"+ "Potencia: "+potencia+

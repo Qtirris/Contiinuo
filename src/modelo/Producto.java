@@ -1,6 +1,9 @@
 package modelo;
 //ESTA VA A SER LA CLASE ABSTACTA
 public abstract class Producto{
+
+    public abstract String[] datosParaArchivo();
+    
     private static int contadorId=1;
 
     private final int ID;
@@ -157,6 +160,12 @@ public final int getID(){return ID;}
 
 //=====================CONTADOR====================
 public final static int getContador(){return contadorId;}
+
+public static void fijarContador(int siguienteId){
+    if (siguienteId >= 1){
+        contadorId = siguienteId;
+    }
+}
 
 //=====================METODOS PRINCIPALES====================
 

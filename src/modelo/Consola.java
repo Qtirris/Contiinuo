@@ -26,6 +26,16 @@ public class Consola extends Producto {
     }
 
     public String getPlataforma(){return plataforma;}
+
+    public String[] datosParaArchivo(){
+    return new String[]{
+        getNombre(), getUbicacion(), plataforma,                                        // param1
+        String.valueOf(getCostoCompra()), String.valueOf(getGananciaMinima()),
+        String.valueOf(getStock()), String.valueOf(getStockMinimo()),                   // param2
+        String.valueOf(original), String.valueOf(chipeada), String.valueOf(portatil)    // param3
+    };
+}
+
     public String detalle(){
         String detalle = "Consola: " +getNombre()+ "\n"+ "Original: "+ (original?"Si":"No")+"\n"+
         "Portatil: "+ (portatil?"Si":"No")+"\n"+"Chipeada: "+ (chipeada?"Si":"No")+"\n"+
