@@ -97,30 +97,7 @@ public class Factura{
     contaFacturas=0;
   }
   public static Factura getposition(int eleccion){return registro.get(eleccion - 1);}
-public String guardaArchivo(){
-  try(PrintWriter marquez = new PrintWriter(new FileWriter("registro.txt", true))){
-      // por gabriel garcia marquez que es un escritor, originalidad ja
-      for(int i = contaFacturas;i<registro.size();i++){
-            marquez.println("FACTURA #" + (i + 1));
-            marquez.println("Cliente: " + registro.get(i).getNombreCliente());
-            marquez.println("Telefono: " + registro.get(i).getTelefono());
-            marquez.println("Forma de pago: " + registro.get(i).getMedioDePago());
-            marquez.println(registro.get(i).getDetalle());
-            marquez.println("Total: $" + registro.get(i).getTotal());
-            marquez.println("Ganancia: $" + registro.get(i).getGanancia());
-            marquez.println("=".repeat(80));
-            marquez.println();
-            
-      }
-    if(marquez.checkError()){return "Error al escribir en el archivo";}
-    marquez.close();
-    contaFacturas= registro.size();
-    return "Archivos guardados correctamente";
-    }
-  catch (IOException e){
-    return "Error al guardar el archivo";
-    }
-  }
+
 public static String vaciarArchivo(String nombre){
   try{
   PrintWriter eliminador = new PrintWriter(nombre);
