@@ -9,14 +9,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
-import modelo.Consola;
-import modelo.Persistible;
-import modelo.Producto;
-import modelo.Sonido;
-import modelo.Varios;
-import modelo.Sonido.tipoSonido;
-import modelo.Varios.tipoVarios;
-
+import modelo.*;
 public class ProductoPersistible implements Persistible {
 
     public static final String RUTA_POR_DEFECTO = "datos/productos.txt";
