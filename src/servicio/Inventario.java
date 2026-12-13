@@ -22,21 +22,19 @@ public class Inventario{
         return true;   //EL producto ya esta dentro/
     }
 
-    public boolean retirarProducto(int id) {//Recibe ID
+    public boolean retirarProducto(int id) throws ProductoNoEncontradoException{//Recibe ID
         Producto p = buscarPorId(id);
-        if(p!=null){
-            Inv.remove(p);
-            return true;
-        }
-        return false;
+        Inv.remove(p);
+        return true
     }
 
     public boolean retirarProducto(Producto p) throws ProductoNoEncontradoException{
         //Este recibe un Producto como parametro
         if(!Inv.contains(p)){
-            throw new 
+            throw new ProductoNoEncontradoException("Producto no encontrado");
         }
-        return false;
+        Inv.remove(p)
+        return true;
     }
 
     public ArrayList<Producto> buscarPorNombre(String nombre) {
@@ -45,6 +43,9 @@ public class Inventario{
         Para seleccionar el buscado Inv.get(retornados.get(i)) siendo i el indice del producto en `retornados`
         */
         ArrayList<Producto> retornados= new ArrayList<>();
+  
+        if (nombre == null || nombre.trim().isEmpty()) {
+            return null;
         nombre=nombre.trim().toLowerCase();
         
         if (nombre.isEmpty()) {
@@ -56,14 +57,14 @@ public class Inventario{
         return retornados;
     }
 
-    public Producto buscarPorId(int id) {
+    public Producto buscarPorId(int id) throws ProductoNoEncontradoException{
         for (int i=0; i<Inv.size(); i++) {
             Producto p = Inv.get(i);
             if (p!=null && p.getID()==id) {
                 return p;
             }
         }
-        return null;
+        throw new ProductoNoEncontradoException("No se encontro un prosucto con el ID" + id);
     }
     
     public void mostrar(){
