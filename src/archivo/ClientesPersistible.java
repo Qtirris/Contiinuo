@@ -14,6 +14,30 @@ public class ClientesPersistible implements Persistible{
     private ArrayList<Cliente> clientes = new ArrayList<>();
     private String ultimoError = "";
 
+    public void setCliente(Cliente cliente){
+        this.cliente=cliente;
+    }
+
+    public Cliente getCliente(){
+        return cliente;
+    }
+
+    public void setTelefonoBuscado(String telefono){
+        this.telefonoBuscado = telefono;
+    }
+
+    public String getUltimoError(){
+        return ultimoError;
+    }
+
+    public ArrayList<Cliente> getClientes(){
+        return new ArrayList<>(clientes);
+    }
+
+    public void setClientes(ArrayList<Cliente> clientes){
+        this.clientes=new ArrayList<>(clientes);
+    }
+
     @Override
     public boolean guardar() {
         return false;
