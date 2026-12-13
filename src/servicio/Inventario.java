@@ -1,5 +1,5 @@
 package servicio;
-
+import excepciones.*;
 import java.util.ArrayList;
 
 import modelo.*;
@@ -11,15 +11,15 @@ public class Inventario{
     private static final int COLUMNAS = 5;
     private static final int ANCHO_CASILLA = 14;
 
-    public boolean registrarProducto(Producto producto) {
+    public boolean registrarProducto(Producto producto) throws DatoInvalidoException, ProductoDuplicadoException {
         if (producto ==null) {
-            return false;
+            throw new DatoInvalidoException("No se pudo registrar: datos invalidos");
         }
-        if (!Inv.contains(producto)){
-            Inv.add(producto);
-            return true;
+        if (Inv.contains(producto)){
+            throw new ProductoInvalidoException("el producto ya esta registrado");
         }
-        return false;   //EL producto ya esta dentro/
+        inv.add(producto);
+        return true;   //EL producto ya esta dentro/
     }
 
     public boolean retirarProducto(int id) {//Recibe ID
@@ -31,10 +31,10 @@ public class Inventario{
         return false;
     }
 
-    public boolean retirarProducto(Producto p) {//Este recibe un Producto como parametro
-        if(Inv.contains(p)){
-            Inv.remove(p);
-            return true;
+    public boolean retirarProducto(Producto p) throws ProductoNoEncontradoException{
+        //Este recibe un Producto como parametro
+        if(!Inv.contains(p)){
+            throw new 
         }
         return false;
     }
