@@ -25,7 +25,7 @@ public class Factura{
   }
 
   //getters y setters
-  public static ArrayList<Factura> getRegistro(){return new ArrayList<>(Registro);}
+  public static ArrayList<Factura> getRegistro(){return new ArrayList<>(registro);}
   public String getNombreCliente(){return this.nombreCliente;}
   public String getTelefono(){return this.telefono;}
   public void setNumero(int nuevoNumero){this.numeroProductos=nuevoNumero;}
@@ -93,20 +93,7 @@ public class Factura{
     }
   public static void terminarDia(){
     registro.clear();
-    vaciarArchivo("registro.txt");
-    contaFacturas=0;
   }
   public static Factura getposition(int eleccion){return registro.get(eleccion - 1);}
 
-public static String vaciarArchivo(String nombre){
-  try{
-  PrintWriter eliminador = new PrintWriter(nombre);
-  eliminador.close();
-  return "el archivo se elimino exitosamente";
-  }
-catch(IOException e){
-  return "error al borrar el archivo";
-}
-  
-  }
 }
