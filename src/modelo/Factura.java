@@ -25,6 +25,7 @@ public class Factura{
   }
 
   //getters y setters
+  public static ArrayList<Factura> getRegistro(){return new ArrayList<>(Registro);}
   public String getNombreCliente(){return this.nombreCliente;}
   public String getTelefono(){return this.telefono;}
   public void setNumero(int nuevoNumero){this.numeroProductos=nuevoNumero;}
