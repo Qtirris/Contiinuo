@@ -195,16 +195,32 @@ public class Tienda {
     // ---------- VENTA ----------
     // Devuelve la Factura, o null si el medio de pago no es válido (no se fía).
     public Factura iniciarVenta(String cliente, String telefono, int medio) {
-        String pago;
-        if (medio == 1) {
+
+    String pago;
+
+    switch (medio) {
+
+        case 1:
             pago = "Efectivo";
-        } else if (medio == 2) {
+            break;
+
+        case 2:
+            pago = "Nequi";
+            break;
+
+        case 3:
             pago = "Transferencia";
-        } else {
+            break;
+
+        case 4:
+            pago = "Otros";
+            break;
+
+        default:
             return null;
-        }
-        return new Factura(cliente, telefono, pago);
     }
+    return new Factura(cliente, telefono, pago);
+}
 
     public String agregarItem(Factura factura, int id, int cantidad, int precioFinal) {
         Producto p = buscarProducto(id);
