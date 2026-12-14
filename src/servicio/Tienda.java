@@ -10,6 +10,8 @@ import modelo.Varios;
 import excepciones.DatoInvalidoException;
 import excepciones.ProductoDuplicadoException;
 import excepciones.ProductoNoEncontradoException;
+import modelo.Cliente;
+import archivo.ClientesPersistible;
 
 // Tienda: las REGLAS del negocio y la coordinación.
 // REGLA DE ORO: Tienda NUNCA lee (no hay Scanner) y NUNCA imprime (no hay println).
@@ -245,6 +247,7 @@ public class Tienda {
                 + "Total a pagar: $" + factura.getTotal();
         caja.registrarVenta(factura);
         consecutivoFactura++;
+        guardarCliente(factura);
         return null;
     }
 
@@ -329,6 +332,28 @@ public class Tienda {
 
     public String cierreDelDia() {
         return caja.resumenDelDia();
+    }
+
+
+    //Permite actualizar y guardar el cliente de forma automática en "clientes.txt" aprovechando los datos del comprador que estan en factura.
+    private void guardarCliente(Factura factura){
+
+        try {
+            Cliente cliente = new Cliente(
+                    factura.getNombreCliente(),
+                    factura.getTelefono());
+
+            ClientesPersistible cp = new ClientesPersistible();
+
+            cp.setCliente(cliente);
+
+            if(!cp.guardar()){
+                ultimaFactura += "\nAviso: " + cp.getUltimoError();
+            }
+
+        } catch (IllegalArgumentException e){
+            ultimaFactura += "\nAviso: " + e.getMessage();
+        }
     }
 
     // ---------- CONTABILIDAD ----------
