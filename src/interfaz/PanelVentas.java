@@ -333,7 +333,7 @@ public class PanelVentas extends JPanel {
 
     // CARGAR PRODUCTOS DEL INVENTARIO
 
-    private void actualizarProductos() {
+    public void actualizarProductos() {
 
         modeloProductos.setRowCount(0);
 

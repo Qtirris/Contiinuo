@@ -350,7 +350,7 @@ public class PanelCaja extends JPanel {
     // ACTUALIZAR INFORMACIÓN DE CAJA
     // ==========================================
 
-    private void actualizarInformacion() {
+    public void actualizarInformacion() {
 
         valorVendido.setText(formatearPesos(caja.getTotalVendido()));
         valorGanancia.setText(formatearPesos(caja.getGananciaTotal()));

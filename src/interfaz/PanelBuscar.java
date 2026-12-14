@@ -1507,7 +1507,7 @@ public class PanelBuscar extends JPanel {
     // ACTUALIZAR TODAS LAS BUSQUEDAS
     // =========================================================
 
-    private void actualizarBusquedas() {
+    public void actualizarBusquedas() {
 
         actualizarResumen();
 

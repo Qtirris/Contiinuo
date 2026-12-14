@@ -8,6 +8,7 @@ import java.awt.geom.Ellipse2D;
 import java.io.IOException;
 import java.net.URL;
 import javax.imageio.ImageIO;
+import servicio.Tienda;
 
 public class VentanaLogin extends JFrame {
 
@@ -33,12 +34,19 @@ public class VentanaLogin extends JFrame {
     private JButton botonMostrar;
 
     private boolean contrasenaVisible = false;
+    private final Tienda tienda;
 
     // ==========================================
     // CONSTRUCTOR
     // ==========================================
 
     public VentanaLogin() {
+        this(new Tienda());
+    }
+
+    public VentanaLogin(Tienda tienda) {
+
+        this.tienda = (tienda != null) ? tienda : new Tienda();
 
         setTitle("Contiinuo | Iniciar sesión");
         setSize(1050, 650);
@@ -306,7 +314,7 @@ public class VentanaLogin extends JFrame {
         botonRecuperar.addActionListener(e -> {
 
             VentanaCambioContrasena ventana =
-                new VentanaCambioContrasena(this);
+                new VentanaCambioContrasena(this, tienda);
 
             ventana.setVisible(true);
 
@@ -392,7 +400,7 @@ public class VentanaLogin extends JFrame {
         botonRegistro.addActionListener(e -> {
 
             VentanaRegistro ventana =
-                new VentanaRegistro(this);
+                new VentanaRegistro(this, tienda);
 
             ventana.setVisible(true);
 
@@ -642,15 +650,20 @@ public class VentanaLogin extends JFrame {
             return;
         }
 
-        // AUTENTICACIÓN PENDIENTE DE CONECTAR
-
-        JOptionPane.showMessageDialog(
-            this,
-            "La interfaz está lista.\n"
-            + "Próximo paso: conectar la autenticación.",
-            "Contiinuo",
-            JOptionPane.INFORMATION_MESSAGE
-        );
+        if (tienda.autenticarUsuario(correo, contrasena)) {
+            VentanaPrincipal principal = new VentanaPrincipal(tienda);
+            principal.setVisible(true);
+            dispose();
+        } else {
+            JOptionPane.showMessageDialog(
+                this,
+                "Correo o contraseña incorrectos.\n"
+                + "Usuario por defecto: admin@contiinuo.com / admin1234",
+                "Acceso denegado",
+                JOptionPane.ERROR_MESSAGE
+            );
+            campoContrasena.requestFocus();
+        }
     }
 
     // ==========================================

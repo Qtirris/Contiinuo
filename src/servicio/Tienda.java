@@ -12,6 +12,11 @@ import excepciones.ProductoDuplicadoException;
 import excepciones.ProductoNoEncontradoException;
 import modelo.Cliente;
 import archivo.ClientesPersistible;
+import archivo.FacturaPersistible;
+import archivo.ProductoPersistible;
+import archivo.UsuariosPersistible;
+import excepciones.FacturaVaciaException;
+import excepciones.PersistenciaException;
 
 // Tienda: las REGLAS del negocio y la coordinación.
 // REGLA DE ORO: Tienda NUNCA lee (no hay Scanner) y NUNCA imprime (no hay println).
@@ -27,6 +32,7 @@ public class Tienda {
     private Inventario inventario;
     private Caja caja;
     private Contabilidad contabilidad;
+    private UsuariosPersistible usuarios;
     private int consecutivoFactura;
     private String ultimoComprobante;   // texto de la última compra de mercancía
     private String ultimaFactura;       // texto de la última factura cerrada
@@ -37,6 +43,7 @@ public class Tienda {
         // Contabilidad todavía pide un Scanner en su constructor, pero solo lo usa en su viejo
         // mostrarMenu(), que ya no se llama (el menú está en Main). Por eso se le pasa null.
         this.contabilidad = new Contabilidad(this.caja, this.inventario, null);
+        this.usuarios = new UsuariosPersistible();
         this.consecutivoFactura = 1;
         this.ultimoComprobante = "";
         this.ultimaFactura = "";
@@ -148,6 +155,7 @@ public class Tienda {
             if (!inventario.registrarProducto(p)) {
                 return "No se pudo registrar el producto.";
             }
+            guardarProductos();
             return null;
 
         } catch (DatoInvalidoException | ProductoDuplicadoException e) {
@@ -180,13 +188,18 @@ public class Tienda {
             texto += "\nOJO: el costo subió. Conviene revisar la ganancia mínima.";
         }
         this.ultimoComprobante = texto;
+        guardarProductos();
         return null;
     }
 
     // ---------- RETIRAR PRODUCTO (por ID) ----------
     public boolean retirarProducto(int id){
         try {
-            return inventario.retirarProducto(id);
+            boolean eliminado = inventario.retirarProducto(id);
+            if (eliminado) {
+                guardarProductos();
+            }
+            return eliminado;
         } catch (ProductoNoEncontradoException e) {
             return false;
         }
@@ -264,6 +277,8 @@ public class Tienda {
         caja.registrarVenta(factura);
         consecutivoFactura++;
         guardarCliente(factura);
+        guardarProductos();
+        guardarFactura(factura);
         return null;
     }
 
@@ -292,7 +307,11 @@ public class Tienda {
         if (p == null) {
             return false;
         }
-        return p.setUbicacion(nueva);
+        boolean cambiado = p.setUbicacion(nueva);
+        if (cambiado) {
+            guardarProductos();
+        }
+        return cambiado;
     }
 
     // ---------- CUADRÍCULA ----------
@@ -400,6 +419,81 @@ public class Tienda {
 
     public String gananciaTotal() {
         return "Ganancias: $" + caja.getGananciaTotal();
+    }
+
+    // ---------- PERSISTENCIA GENERAL ----------
+    public String cargarDatos() {
+        StringBuilder avisos = new StringBuilder();
+
+        ProductoPersistible pp = new ProductoPersistible(ProductoPersistible.RUTA_POR_DEFECTO);
+        if (pp.importar()) {
+            for (Producto p : pp.getProductos()) {
+                try {
+                    inventario.registrarProducto(p);
+                } catch (DatoInvalidoException | ProductoDuplicadoException e) {
+                    avisos.append("- Producto omitido: ").append(e.getMessage()).append("\n");
+                }
+            }
+            if (!pp.getErrores().isEmpty()) {
+                avisos.append("Se omitieron ")
+                      .append(pp.getErrores().size())
+                      .append(" líneas dañadas en productos.\n");
+            }
+        } else if (!pp.getUltimoError().isEmpty()) {
+            avisos.append("Productos: ").append(pp.getUltimoError()).append("\n");
+        }
+
+        FacturaPersistible fp = new FacturaPersistible("datos/facturas.txt");
+        try {
+            fp.importarConExcepcion();
+            for (Factura f : Factura.getRegistro()) {
+                caja.registrarVenta(f);
+            }
+            consecutivoFactura = Factura.cantidadRegistros() + 1;
+        } catch (PersistenciaException e) {
+            avisos.append("Facturas: ").append(e.getMessage()).append("\n");
+        }
+
+        return avisos.length() == 0 ? null : avisos.toString().trim();
+    }
+
+    public boolean guardarProductos() {
+        ProductoPersistible pp = new ProductoPersistible(ProductoPersistible.RUTA_POR_DEFECTO);
+        pp.setProductos(inventario.getProductos());
+        return pp.exportar();
+    }
+
+    private void guardarFactura(Factura factura) {
+        if (factura == null) {
+            return;
+        }
+        try {
+            FacturaPersistible fp = new FacturaPersistible("datos/facturas.txt", factura);
+            fp.guardarConExcepcion();
+        } catch (FacturaVaciaException | PersistenciaException e) {
+            ultimaFactura += "\nAviso al guardar factura: " + e.getMessage();
+        }
+    }
+
+    // ---------- USUARIOS / SESIÓN ----------
+    public boolean autenticarUsuario(String correo, String contrasena) {
+        return usuarios.autenticar(correo, contrasena);
+    }
+
+    public boolean existeUsuario(String correo) {
+        return usuarios.existeUsuario(correo);
+    }
+
+    public boolean registrarUsuario(String nombre, String correo, String contrasena) {
+        return usuarios.registrarUsuario(nombre, correo, contrasena);
+    }
+
+    public boolean cambiarContrasenaUsuario(String correo, String nuevaContrasena) {
+        return usuarios.cambiarContrasena(correo, nuevaContrasena);
+    }
+
+    public String obtenerNombreUsuario(String correo) {
+        return usuarios.obtenerNombre(correo);
     }
 
     public String toString() {

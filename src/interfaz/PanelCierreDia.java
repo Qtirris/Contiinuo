@@ -701,7 +701,7 @@ public class PanelCierreDia extends JPanel {
     // ACTUALIZAR INFORMACIÓN
     // ==========================================
 
-    private void actualizarDatos() {
+    public void actualizarDatos() {
 
         // ======================================
         // FECHA

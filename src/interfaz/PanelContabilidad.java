@@ -915,7 +915,7 @@ public class PanelContabilidad extends JPanel {
     // ACTUALIZAR INFORMACIÓN
     // ==========================================
 
-    private void actualizarInformacion() {
+    public void actualizarInformacion() {
 
         valorVendido.setText(
             formatearPesos(caja.getTotalVendido())

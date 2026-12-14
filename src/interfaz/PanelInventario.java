@@ -13,11 +13,13 @@ import java.util.regex.Pattern;
 
 import modelo.*;
 import servicio.Inventario;
+import servicio.Tienda;
 import excepciones.ProductoNoEncontradoException;
 
 public class PanelInventario extends JPanel {
 
     private final Inventario inventario;
+    private final Tienda tienda;
 
     // COLORES
     private final Color AZUL = new Color(30, 105, 210);
@@ -46,8 +48,17 @@ public class PanelInventario extends JPanel {
     // CONSTRUCTOR
 
     public PanelInventario(Inventario inventario) {
+        this(inventario, null);
+    }
+
+    public PanelInventario(Tienda tienda) {
+        this(tienda.getInventario(), tienda);
+    }
+
+    private PanelInventario(Inventario inventario, Tienda tienda) {
 
         this.inventario = inventario;
+        this.tienda = tienda;
 
         setLayout(new BorderLayout(0, 20));
         setBackground(FONDO);
@@ -947,6 +958,10 @@ public class PanelInventario extends JPanel {
 
             if (eliminado) {
 
+                if (tienda != null) {
+                    tienda.guardarProductos();
+                }
+
                 JOptionPane.showMessageDialog(
                     this,
                     "Producto eliminado correctamente.",
@@ -974,7 +989,7 @@ public class PanelInventario extends JPanel {
     // REGISTRAR PRODUCTO
     // ==========================================
 
-    private void registrarProducto() {
+    public void registrarProducto() {
 
         // COMPROBAR SI EL INVENTARIO ESTÁ LLENO
 
@@ -1002,6 +1017,10 @@ public class PanelInventario extends JPanel {
         ventana.setVisible(true);
 
         // ACTUALIZAR CUANDO SE CIERRE EL FORMULARIO
+
+        if (tienda != null) {
+            tienda.guardarProductos();
+        }
 
         actualizarTabla();
     }

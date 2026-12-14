@@ -9,8 +9,9 @@ import java.awt.*;
 import java.awt.geom.Ellipse2D;
 import java.io.IOException;
 import java.net.URL;
+import servicio.Tienda;
 
-public class VentanaCambioContrasena extends JFrame {
+public class VentanaRegistro extends JFrame {
 
     // ==========================================
     // COLORES
@@ -22,10 +23,6 @@ public class VentanaCambioContrasena extends JFrame {
     private final Color GRIS = new Color(115, 125, 140);
     private final Color BORDE = new Color(220, 225, 233);
 
-    // ==========================================
-    // FUENTES
-    // ==========================================
-
     private final Font FUENTE = new Font("Segoe UI", Font.PLAIN, 14);
     private final Font FUENTE_TITULO = new Font("Segoe UI", Font.BOLD, 29);
 
@@ -33,23 +30,30 @@ public class VentanaCambioContrasena extends JFrame {
     // COMPONENTES
     // ==========================================
 
+    private JTextField campoNombre;
     private JTextField campoCorreo;
-    private JPasswordField campoNuevaContrasena;
-    private JPasswordField campoConfirmarContrasena;
+    private JTextField campoTelefono;
+    private JPasswordField campoContrasena;
 
     private JFrame ventanaAnterior;
+    private final Tienda tienda;
 
     // ==========================================
     // CONSTRUCTOR
     // ==========================================
 
-    public VentanaCambioContrasena(JFrame ventanaAnterior) {
+    public VentanaRegistro(JFrame ventanaAnterior) {
+        this(ventanaAnterior, new Tienda());
+    }
+
+    public VentanaRegistro(JFrame ventanaAnterior, Tienda tienda) {
 
         this.ventanaAnterior = ventanaAnterior;
+        this.tienda = (tienda != null) ? tienda : new Tienda();
 
-        setTitle("Contiinuo | Cambiar contraseña");
+        setTitle("Contiinuo | Crear cuenta");
         setSize(1050, 650);
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setResizable(false);
 
@@ -85,8 +89,8 @@ public class VentanaCambioContrasena extends JFrame {
 
         JLabel descripcion = new JLabel(
                 "<html><div style='text-align:center;'>"
-                + "Recupera el acceso a tu cuenta y continúa<br>"
-                + "gestionando tu negocio con Contiinuo."
+                + "Crea tu cuenta y comienza a gestionar<br>"
+                + "tu negocio de forma sencilla y eficiente."
                 + "</div></html>"
         );
 
@@ -118,34 +122,39 @@ public class VentanaCambioContrasena extends JFrame {
         JPanel formulario = new JPanel();
         formulario.setOpaque(false);
         formulario.setLayout(new BoxLayout(formulario, BoxLayout.Y_AXIS));
+        formulario.setPreferredSize(new Dimension(420, 550));
+        formulario.setBorder(new EmptyBorder(5, 0, 5, 0));
 
-        formulario.setPreferredSize(new Dimension(360, 500));
-        formulario.setBorder(new EmptyBorder(0, 0, 5, 0));
-
-        // ======================================
-        // TITULO
-        // ======================================
-
-        JLabel titulo = new JLabel("Cambiar contraseña");
+        // Título
+        JLabel titulo = new JLabel("Crear cuenta");
         titulo.setFont(FUENTE_TITULO);
         titulo.setForeground(TEXTO);
         titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel subtitulo = new JLabel(
-                "Ingresa tu correo y establece una nueva contraseña."
-        );
-
+        JLabel subtitulo = new JLabel("Registra los datos de tu empresa.");
         subtitulo.setFont(FUENTE);
         subtitulo.setForeground(GRIS);
         subtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         formulario.add(titulo);
-        formulario.add(Box.createVerticalStrut(8));
+        formulario.add(Box.createVerticalStrut(7));
         formulario.add(subtitulo);
         formulario.add(Box.createVerticalStrut(28));
 
         // ======================================
-        // CORREO ELECTRÓNICO
+        // CAMPO NOMBRE
+        // ======================================
+
+        formulario.add(crearEtiqueta("Nombre completo"));
+        formulario.add(Box.createVerticalStrut(7));
+
+        campoNombre = crearCampoTexto("Ingresa tu nombre");
+        formulario.add(campoNombre);
+
+        formulario.add(Box.createVerticalStrut(17));
+
+        // ======================================
+        // CAMPO CORREO
         // ======================================
 
         formulario.add(crearEtiqueta("Correo electrónico"));
@@ -154,44 +163,40 @@ public class VentanaCambioContrasena extends JFrame {
         campoCorreo = crearCampoTexto("ejemplo@correo.com");
         formulario.add(campoCorreo);
 
-        formulario.add(Box.createVerticalStrut(18));
+        formulario.add(Box.createVerticalStrut(17));
 
         // ======================================
-        // NUEVA CONTRASEÑA
+        // CAMPO TELÉFONO
         // ======================================
 
-        formulario.add(crearEtiqueta("Nueva contraseña"));
+        formulario.add(crearEtiqueta("Teléfono"));
         formulario.add(Box.createVerticalStrut(7));
 
-        campoNuevaContrasena = crearCampoContrasena();
-        formulario.add(campoNuevaContrasena);
+        campoTelefono = crearCampoTexto("Ingresa tu teléfono");
+        formulario.add(campoTelefono);
 
-        formulario.add(Box.createVerticalStrut(18));
+        formulario.add(Box.createVerticalStrut(17));
 
         // ======================================
-        // CONFIRMAR CONTRASEÑA
+        // CAMPO CONTRASEÑA
         // ======================================
 
-        formulario.add(crearEtiqueta("Confirmar contraseña"));
+        formulario.add(crearEtiqueta("Contraseña"));
         formulario.add(Box.createVerticalStrut(7));
 
-        campoConfirmarContrasena = crearCampoContrasena();
-        formulario.add(campoConfirmarContrasena);
+        campoContrasena = crearCampoContrasena();
+        formulario.add(campoContrasena);
 
         formulario.add(Box.createVerticalStrut(25));
 
         // ======================================
-        // BOTÓN CAMBIAR CONTRASEÑA
+        // BOTÓN CREAR CUENTA
         // ======================================
 
-        JButton botonCambiar = crearBoton(
-                "Cambiar contraseña",
-                AZUL
-        );
+        JButton botonCrear = crearBoton("Crear cuenta", AZUL);
+        botonCrear.addActionListener(e -> crearCuenta());
 
-        botonCambiar.addActionListener(e -> cambiarContrasena());
-
-        formulario.add(botonCambiar);
+        formulario.add(botonCrear);
 
         formulario.add(Box.createVerticalStrut(22));
 
@@ -199,43 +204,35 @@ public class VentanaCambioContrasena extends JFrame {
         // REGRESAR AL LOGIN
         // ======================================
 
-        JPanel filaRegreso = new JPanel(
-                new FlowLayout(FlowLayout.LEFT, 20, 0)
-        );
+        JPanel panelRegreso = new JPanel(new FlowLayout(FlowLayout.LEFT, 35, 0));
+        panelRegreso.setOpaque(false);
+        panelRegreso.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        filaRegreso.setOpaque(false);
-        filaRegreso.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        JLabel pregunta = new JLabel("¿Recordaste tu contraseña? ");
+        JLabel pregunta = new JLabel("¿Ya tienes una cuenta? ");
         pregunta.setFont(FUENTE);
         pregunta.setForeground(GRIS);
 
-        JButton botonRegresar = new JButton("Inicia sesión");
+        JButton botonLogin = new JButton("Inicia sesión");
+        botonLogin.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        botonLogin.setForeground(AZUL);
+        botonLogin.setBorderPainted(false);
+        botonLogin.setContentAreaFilled(false);
+        botonLogin.setFocusPainted(false);
+        botonLogin.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-        botonRegresar.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        botonRegresar.setForeground(AZUL);
-        botonRegresar.setBorderPainted(false);
-        botonRegresar.setContentAreaFilled(false);
-        botonRegresar.setFocusPainted(false);
-        botonRegresar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        botonLogin.addActionListener(e -> volverLogin());
 
-        botonRegresar.addActionListener(e -> volverLogin());
+        panelRegreso.add(pregunta);
+        panelRegreso.add(botonLogin);
 
-        filaRegreso.add(pregunta);
-        filaRegreso.add(botonRegresar);
+        formulario.add(panelRegreso);
 
-        formulario.add(filaRegreso);
-
-        // ======================================
-        // POSICIÓN DEL FORMULARIO
-        // ======================================
-
+        // Posición del formulario
         GridBagConstraints gbc = new GridBagConstraints();
-
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.anchor = GridBagConstraints.WEST;
-        gbc.insets = new Insets(0, 0, 0, 0);
+        gbc.insets = new Insets(0, 55, 0, 0);
 
         panel.add(formulario, gbc);
 
@@ -243,7 +240,7 @@ public class VentanaCambioContrasena extends JFrame {
     }
 
         // ==========================================
-    // CREAR ETIQUETAS
+    // ETIQUETAS
     // ==========================================
 
     private JLabel crearEtiqueta(String texto) {
@@ -258,7 +255,7 @@ public class VentanaCambioContrasena extends JFrame {
     }
 
     // ==========================================
-    // CREAR CAMPOS DE TEXTO
+    // CAMPOS DE TEXTO
     // ==========================================
 
     private JTextField crearCampoTexto(String placeholder) {
@@ -268,9 +265,8 @@ public class VentanaCambioContrasena extends JFrame {
         campo.setFont(FUENTE);
         campo.setForeground(TEXTO);
         campo.setCaretColor(AZUL);
-
-        campo.setPreferredSize(new Dimension(420, 43));
-        campo.setMaximumSize(new Dimension(420, 43));
+        campo.setPreferredSize(new Dimension(360, 43));
+        campo.setMaximumSize(new Dimension(360, 43));
 
         campo.setBorder(BorderFactory.createCompoundBorder(
                 new LineBorder(BORDE, 1, true),
@@ -278,13 +274,14 @@ public class VentanaCambioContrasena extends JFrame {
         ));
 
         campo.setToolTipText(placeholder);
+
         campo.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         return campo;
     }
 
     // ==========================================
-    // CREAR CAMPOS DE CONTRASEÑA
+    // CAMPO CONTRASEÑA
     // ==========================================
 
     private JPasswordField crearCampoContrasena() {
@@ -294,9 +291,8 @@ public class VentanaCambioContrasena extends JFrame {
         campo.setFont(FUENTE);
         campo.setForeground(TEXTO);
         campo.setCaretColor(AZUL);
-
-        campo.setPreferredSize(new Dimension(420, 43));
-        campo.setMaximumSize(new Dimension(420, 43));
+        campo.setPreferredSize(new Dimension(360, 43));
+        campo.setMaximumSize(new Dimension(360, 43));
 
         campo.setBorder(BorderFactory.createCompoundBorder(
                 new LineBorder(BORDE, 1, true),
@@ -309,7 +305,7 @@ public class VentanaCambioContrasena extends JFrame {
     }
 
     // ==========================================
-    // CREAR BOTONES
+    // BOTONES
     // ==========================================
 
     private JButton crearBoton(String texto, Color color) {
@@ -324,8 +320,8 @@ public class VentanaCambioContrasena extends JFrame {
         boton.setBorderPainted(false);
         boton.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-        boton.setPreferredSize(new Dimension(420, 46));
-        boton.setMaximumSize(new Dimension(420, 46));
+        boton.setPreferredSize(new Dimension(360, 46));
+        boton.setMaximumSize(new Dimension(360, 46));
         boton.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         boton.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -345,27 +341,25 @@ public class VentanaCambioContrasena extends JFrame {
     }
 
     // ==========================================
-    // VALIDAR CAMBIO DE CONTRASEÑA
+    // VALIDAR Y CREAR CUENTA
     // ==========================================
 
-    private void cambiarContrasena() {
+    private void crearCuenta() {
 
+        String nombre = campoNombre.getText().trim();
         String correo = campoCorreo.getText().trim();
-
-        String nueva = new String(
-                campoNuevaContrasena.getPassword()
-        );
-
-        String confirmar = new String(
-                campoConfirmarContrasena.getPassword()
-        );
+        String telefono = campoTelefono.getText().trim();
+        String contrasena = new String(campoContrasena.getPassword());
 
         // Validar campos vacíos
-        if (correo.isEmpty() || nueva.isEmpty() || confirmar.isEmpty()) {
+        if (nombre.isEmpty()
+                || correo.isEmpty()
+                || telefono.isEmpty()
+                || contrasena.isEmpty()) {
 
             JOptionPane.showMessageDialog(
                     this,
-                    "Debes completar todos los campos.",
+                    "Por favor, completa todos los campos.",
                     "Campos incompletos",
                     JOptionPane.WARNING_MESSAGE
             );
@@ -374,9 +368,7 @@ public class VentanaCambioContrasena extends JFrame {
         }
 
         // Validar correo
-        if (!correo.matches(
-                "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
-        )) {
+        if (!correo.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
 
             JOptionPane.showMessageDialog(
                     this,
@@ -386,53 +378,60 @@ public class VentanaCambioContrasena extends JFrame {
             );
 
             campoCorreo.requestFocus();
-
             return;
         }
 
-        // Validar longitud de contraseña
-        if (nueva.length() < 8) {
+        // Validar contraseña
+        if (contrasena.length() < 8) {
 
             JOptionPane.showMessageDialog(
                     this,
-                    "La contraseña debe tener al menos 8 caracteres.",
+                    "La contraseña debe tener mínimo 8 caracteres.",
                     "Contraseña insegura",
                     JOptionPane.WARNING_MESSAGE
             );
 
-            campoNuevaContrasena.requestFocus();
-
+            campoContrasena.requestFocus();
             return;
         }
 
-        // Validar coincidencia
-        if (!nueva.equals(confirmar)) {
+        // Validar teléfono
+        if (!telefono.matches("\\d{7,15}")) {
 
             JOptionPane.showMessageDialog(
                     this,
-                    "Las contraseñas no coinciden.",
-                    "Error de confirmación",
+                    "El teléfono debe contener entre 7 y 15 números.",
+                    "Teléfono inválido",
                     JOptionPane.WARNING_MESSAGE
             );
 
-            campoConfirmarContrasena.requestFocus();
-
+            campoTelefono.requestFocus();
             return;
         }
 
-        // Validación completada
+        if (!tienda.registrarUsuario(nombre, correo, contrasena)) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Ya existe una cuenta registrada con ese correo.",
+                    "Correo duplicado",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            campoCorreo.requestFocus();
+            return;
+        }
+
         JOptionPane.showMessageDialog(
                 this,
-                "Los datos fueron validados correctamente.\n"
-                + "El siguiente paso será conectar el cambio "
-                + "con el sistema de usuarios.",
-                "Validación exitosa",
+                "Cuenta registrada correctamente.\nYa puedes iniciar sesión.",
+                "Registro exitoso",
                 JOptionPane.INFORMATION_MESSAGE
         );
+
+        volverLogin();
     }
 
     // ==========================================
-    // REGRESAR AL LOGIN
+    // VOLVER AL LOGIN
     // ==========================================
 
     private void volverLogin() {
@@ -445,7 +444,7 @@ public class VentanaCambioContrasena extends JFrame {
 
         } else {
 
-            new VentanaLogin().setVisible(true);
+            new VentanaLogin(tienda).setVisible(true);
         }
     }
 
@@ -622,10 +621,11 @@ public class VentanaCambioContrasena extends JFrame {
 
         SwingUtilities.invokeLater(() -> {
 
-            new VentanaCambioContrasena(null).setVisible(true);
+            new VentanaRegistro(null).setVisible(true);
 
         });
     }
 }
+
 
 

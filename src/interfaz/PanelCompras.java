@@ -303,7 +303,7 @@ public class PanelCompras extends JPanel {
     }
 
     // Actualizar tabla de productos
-    private void actualizarTabla() {
+    public void actualizarTabla() {
 
         modeloTabla.setRowCount(0);
 

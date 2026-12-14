@@ -11,9 +11,12 @@ import javax.swing.border.LineBorder;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.net.URL;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 import servicio.Tienda;
@@ -64,7 +67,20 @@ public class VentanaPrincipal extends JFrame {
     // INSTANCIA DEL NEGOCIO
     // ==========================================
 
-    private final Tienda tienda = new Tienda();
+    private final Tienda tienda;
+
+    private PanelInventario panelInventario;
+    private PanelVentas panelVentas;
+    private PanelCompras panelCompras;
+    private PanelCaja panelCaja;
+    private PanelContabilidad panelContabilidad;
+    private PanelBuscar panelBuscar;
+    private PanelCierreDia panelCierreDia;
+
+    private JLabel valorVentasDia;
+    private JLabel valorProductos;
+    private JLabel valorFacturas;
+    private JLabel valorGananciaDia;
 
 
     // ==========================================
@@ -72,6 +88,12 @@ public class VentanaPrincipal extends JFrame {
     // ==========================================
 
     public VentanaPrincipal() {
+        this(new Tienda());
+    }
+
+    public VentanaPrincipal(Tienda tienda) {
+
+        this.tienda = (tienda != null) ? tienda : new Tienda();
 
         setTitle("Contiinuo | Sistema de gestión");
 
@@ -82,6 +104,13 @@ public class VentanaPrincipal extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         setLocationRelativeTo(null);
+
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                VentanaPrincipal.this.tienda.guardarProductos();
+            }
+        });
 
 
         // ======================================
@@ -145,38 +174,46 @@ public class VentanaPrincipal extends JFrame {
         // MÓDULOS DEL SISTEMA
         // ======================================
 
+        panelInventario = new PanelInventario(this.tienda);
+        panelVentas = new PanelVentas(this.tienda);
+        panelCompras = new PanelCompras(this.tienda);
+        panelCaja = new PanelCaja(this.tienda);
+        panelContabilidad = new PanelContabilidad(this.tienda);
+        panelBuscar = new PanelBuscar(this.tienda);
+        panelCierreDia = new PanelCierreDia(this.tienda);
+
         panelContenido.add(
-            new PanelInventario(tienda.getInventario()),
+            panelInventario,
             "Inventario"
         );
 
         panelContenido.add(
-            new PanelVentas(tienda),
+            panelVentas,
             "Ventas"
         );
 
         panelContenido.add(
-            new PanelCompras(tienda),
+            panelCompras,
             "Compras"
         );
 
         panelContenido.add(
-            new PanelCaja(tienda),
+            panelCaja,
             "Caja"
         );
 
         panelContenido.add(
-            new PanelContabilidad(tienda),
+            panelContabilidad,
             "Contabilidad"
         );
 
         panelContenido.add(
-            new PanelBuscar(tienda),
+            panelBuscar,
             "Buscar"
         );
 
         panelContenido.add(
-            new PanelCierreDia(tienda),
+            panelCierreDia,
             "Cierre"
         );
 
@@ -466,7 +503,8 @@ public class VentanaPrincipal extends JFrame {
 
             if (respuesta == JOptionPane.YES_OPTION) {
 
-                new VentanaLogin().setVisible(true);
+                tienda.guardarProductos();
+                new VentanaLogin(tienda).setVisible(true);
 
                 dispose();
 
@@ -984,10 +1022,15 @@ public class VentanaPrincipal extends JFrame {
         );
 
 
+        valorVentasDia = new JLabel("$ 0");
+        valorProductos = new JLabel("0");
+        valorFacturas = new JLabel("0");
+        valorGananciaDia = new JLabel("$ 0");
+
         estadisticas.add(
             crearTarjeta(
                 "Ventas del día",
-                "$ 0",
+                valorVentasDia,
                 "Ingresos registrados"
             )
         );
@@ -995,7 +1038,7 @@ public class VentanaPrincipal extends JFrame {
         estadisticas.add(
             crearTarjeta(
                 "Productos",
-                "0",
+                valorProductos,
                 "Productos registrados"
             )
         );
@@ -1003,18 +1046,20 @@ public class VentanaPrincipal extends JFrame {
         estadisticas.add(
             crearTarjeta(
                 "Facturas",
-                "0",
+                valorFacturas,
                 "Facturas realizadas"
             )
         );
 
         estadisticas.add(
             crearTarjeta(
-                "Compras",
-                "$ 0",
-                "Compras registradas"
+                "Ganancia del día",
+                valorGananciaDia,
+                "Utilidad acumulada"
             )
         );
+
+        actualizarInicio();
 
 
         contenido.add(estadisticas);
@@ -1073,13 +1118,16 @@ public class VentanaPrincipal extends JFrame {
             )
         );
 
-        accesos.add(
-            crearAcceso(
-                "▣",
-                "Crear un producto",
-                "Inventario"
-            )
+        JButton accesoCrearProducto = crearAcceso(
+            "▣",
+            "Crear un producto",
+            "Inventario"
         );
+        accesoCrearProducto.addActionListener(e -> {
+            panelInventario.registrarProducto();
+            actualizarInicio();
+        });
+        accesos.add(accesoCrearProducto);
 
         accesos.add(
             crearAcceso(
@@ -1118,7 +1166,7 @@ public class VentanaPrincipal extends JFrame {
 
     private JPanel crearTarjeta(
         String titulo,
-        String valor,
+        JLabel etiquetaValor,
         String descripcion
     ) {
 
@@ -1150,8 +1198,6 @@ public class VentanaPrincipal extends JFrame {
 
 
         // VALOR
-
-        JLabel etiquetaValor = new JLabel(valor);
 
         etiquetaValor.setFont(
             new Font("Arial", Font.BOLD, 25)
@@ -1335,9 +1381,49 @@ public class VentanaPrincipal extends JFrame {
     // CAMBIAR ENTRE MÓDULOS
     // ==========================================
 
+    private void actualizarInicio() {
+        if (valorVentasDia == null) {
+            return;
+        }
+        Locale co = Locale.forLanguageTag("es-CO");
+        valorVentasDia.setText("$ " + String.format(co, "%,d", tienda.getCaja().getTotalVendido()));
+        valorProductos.setText(String.valueOf(tienda.getInventario().getCantidadProductos()));
+        valorFacturas.setText(String.valueOf(tienda.getCaja().getFacturasEmitidas()));
+        valorGananciaDia.setText("$ " + String.format(co, "%,d", tienda.getCaja().getGananciaTotal()));
+    }
+
     private void mostrarModulo(String modulo) {
 
         cardLayout.show(panelContenido, modulo);
+
+        switch (modulo) {
+            case "Inicio":
+                actualizarInicio();
+                break;
+            case "Inventario":
+                if (panelInventario != null) panelInventario.actualizarTabla();
+                break;
+            case "Ventas":
+                if (panelVentas != null) panelVentas.actualizarProductos();
+                break;
+            case "Compras":
+                if (panelCompras != null) panelCompras.actualizarTabla();
+                break;
+            case "Caja":
+                if (panelCaja != null) panelCaja.actualizarInformacion();
+                break;
+            case "Contabilidad":
+                if (panelContabilidad != null) panelContabilidad.actualizarInformacion();
+                break;
+            case "Buscar":
+                if (panelBuscar != null) panelBuscar.actualizarBusquedas();
+                break;
+            case "Cierre":
+                if (panelCierreDia != null) panelCierreDia.actualizarDatos();
+                break;
+            default:
+                break;
+        }
 
 
         // Restaurar botón anterior

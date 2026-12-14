@@ -205,6 +205,11 @@ return Inv.get(posicion);
 return null;
 }
 
+// Devuelve una copia de la lista de productos
+public ArrayList<Producto> getProductos() {
+    return new ArrayList<>(Inv);
+}
+
 public boolean estaLleno() {
     return Inv.size() >= 10; 
 }
