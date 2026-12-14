@@ -429,15 +429,33 @@ public class PanelVentas extends JPanel {
         }
 
 
-        String cantidadTexto = JOptionPane.showInputDialog(
+        JTextField campoCantidad = new JTextField("1");
+        JTextField campoPrecio = new JTextField();
+
+        JPanel panelEntrada = new JPanel();
+        panelEntrada.setLayout(new BoxLayout(panelEntrada, BoxLayout.Y_AXIS));
+        panelEntrada.add(new JLabel("Producto: " + producto.getNombre() + " (Mínimo: $" + producto.getPrecioMinimo() + ")"));
+        panelEntrada.add(Box.createVerticalStrut(8));
+        panelEntrada.add(new JLabel("Cantidad que deseas vender:"));
+        panelEntrada.add(campoCantidad);
+        panelEntrada.add(Box.createVerticalStrut(8));
+        panelEntrada.add(new JLabel("Precio de venta por unidad (opcional, vacío = mínimo):"));
+        panelEntrada.add(campoPrecio);
+
+        int opcion = JOptionPane.showConfirmDialog(
             this,
-            "Cantidad que deseas vender:"
+            panelEntrada,
+            "Agregar al carrito",
+            JOptionPane.OK_CANCEL_OPTION,
+            JOptionPane.PLAIN_MESSAGE
         );
 
-        if (cantidadTexto == null) {
+        if (opcion != JOptionPane.OK_OPTION) {
             return;
         }
 
+        String cantidadTexto = campoCantidad.getText();
+        String precioTexto = campoPrecio.getText().trim();
 
         try {
 
@@ -453,14 +471,30 @@ public class PanelVentas extends JPanel {
                 return;
             }
 
+            int precioUnitario = precioTexto.isEmpty()
+                ? producto.getPrecioMinimo()
+                : Integer.parseInt(precioTexto);
+
+            if (precioUnitario < producto.getPrecioMinimo()) {
+
+                JOptionPane.showMessageDialog(
+                    this,
+                    "El precio de venta no puede ser menor al mínimo ($"
+                    + producto.getPrecioMinimo() + ").",
+                    "Precio inválido",
+                    JOptionPane.WARNING_MESSAGE
+                );
+
+                return;
+            }
+
 
             int cantidadExistente = 0;
 
             for (ItemCarrito item : carrito) {
 
                 if (item.producto.getID() == id) {
-                    cantidadExistente = item.cantidad;
-                    break;
+                    cantidadExistente += item.cantidad;
                 }
             }
 
@@ -481,7 +515,7 @@ public class PanelVentas extends JPanel {
 
             for (ItemCarrito item : carrito) {
 
-                if (item.producto.getID() == id) {
+                if (item.producto.getID() == id && item.precioUnitario == precioUnitario) {
 
                     item.cantidad += cantidad;
 
@@ -495,7 +529,7 @@ public class PanelVentas extends JPanel {
             if (!encontrado) {
 
                 carrito.add(
-                    new ItemCarrito(producto, cantidad)
+                    new ItemCarrito(producto, cantidad, precioUnitario)
                 );
             }
 
@@ -505,7 +539,7 @@ public class PanelVentas extends JPanel {
 
             JOptionPane.showMessageDialog(
                 this,
-                "Ingresa una cantidad válida."
+                "Ingresa valores numéricos enteros válidos para cantidad y precio."
             );
         }
     }
@@ -521,7 +555,7 @@ public class PanelVentas extends JPanel {
 
         for (ItemCarrito item : carrito) {
 
-            int precio = item.producto.getPrecioMinimo();
+            int precio = item.precioUnitario;
 
             int subtotal = precio * item.cantidad;
 
@@ -664,7 +698,7 @@ public class PanelVentas extends JPanel {
                     factura,
                     item.producto.getID(),
                     item.cantidad,
-                    item.producto.getPrecioMinimo()
+                    item.precioUnitario
                 );
 
                 if (error != null) {
@@ -763,11 +797,13 @@ public class PanelVentas extends JPanel {
 
         private Producto producto;
         private int cantidad;
+        private int precioUnitario;
 
-        public ItemCarrito(Producto producto, int cantidad) {
+        public ItemCarrito(Producto producto, int cantidad, int precioUnitario) {
 
             this.producto = producto;
             this.cantidad = cantidad;
+            this.precioUnitario = precioUnitario;
         }
     }
 

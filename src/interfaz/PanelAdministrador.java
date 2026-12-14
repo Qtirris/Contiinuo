@@ -10,8 +10,11 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import servicio.Tienda;
 
 public class PanelAdministrador extends JPanel {
+
+    private final Tienda tienda;
 
     // ======================================================
     // 1. COLORES GENERALES
@@ -127,12 +130,19 @@ public class PanelAdministrador extends JPanel {
     // ======================================================
 
     public PanelAdministrador() {
+        this(null);
+    }
+
+    public PanelAdministrador(Tienda tienda) {
+
+        this.tienda = tienda;
 
         setLayout(new BorderLayout());
         setBackground(FONDO);
 
-        // Cargar usuarios iniciales de demostración
+        // Cargar usuarios iniciales de demostración y cuentas registradas
         cargarUsuariosIniciales();
+        sincronizarUsuariosDesdeTienda();
 
         // Construir la interfaz
         construirInterfaz();
@@ -1163,6 +1173,8 @@ private JPanel crearPanelUsuarios() {
     JButton botonPerfil = crearBotonSecundario("Ver perfil");
     JButton botonEditar = crearBotonSecundario("Editar usuario");
     JButton botonEstado = crearBotonSecundario("Cambiar estado");
+    JButton botonEliminar = crearBotonSecundario("Eliminar usuario");
+    botonEliminar.setForeground(ROJO);
 
     botonPerfil.addActionListener(e -> verPerfilUsuario());
 
@@ -1170,9 +1182,12 @@ private JPanel crearPanelUsuarios() {
 
     botonEstado.addActionListener(e -> cambiarEstadoUsuario());
 
+    botonEliminar.addActionListener(e -> eliminarUsuario());
+
     acciones.add(botonPerfil);
     acciones.add(botonEditar);
     acciones.add(botonEstado);
+    acciones.add(botonEliminar);
 
     tarjetaTabla.add(acciones, BorderLayout.SOUTH);
 
@@ -1491,6 +1506,10 @@ private void mostrarFormularioRegistro() {
 
         usuarios.add(datos);
 
+        if (tienda != null) {
+            tienda.registrarUsuario(nombre, correo, contrasena);
+        }
+
         registrarActividadUsuario(
             "Usuario creado",
             nombre,
@@ -1687,6 +1706,95 @@ private boolean validarUsuario(
 // ======================================================
 // 28. VER PERFIL DE USUARIO
 // ======================================================
+
+private void eliminarUsuario() {
+
+    int indice = obtenerIndiceUsuarioSeleccionado();
+
+    if (indice == -1) {
+        return;
+    }
+
+    String[] usuario = usuarios.get(indice);
+    String nombre = usuario[0];
+    String correo = usuario[3];
+
+    if ("admin@contiinuo.com".equalsIgnoreCase(correo)) {
+        JOptionPane.showMessageDialog(
+            this,
+            "No es posible eliminar la cuenta del administrador principal.",
+            "Acción no permitida",
+            JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    int confirmacion = JOptionPane.showConfirmDialog(
+        this,
+        "¿Estás seguro de eliminar al usuario:\n" + nombre + " (" + correo + ")?",
+        "Confirmar eliminación",
+        JOptionPane.YES_NO_OPTION,
+        JOptionPane.WARNING_MESSAGE
+    );
+
+    if (confirmacion != JOptionPane.YES_OPTION) {
+        return;
+    }
+
+    usuarios.remove(indice);
+    if (tienda != null) {
+        tienda.eliminarUsuario(correo);
+    }
+
+    registrarActividadUsuario(
+        "Usuario eliminado",
+        nombre,
+        "Se eliminó la cuenta con correo " + correo + "."
+    );
+
+    actualizarInformacionGeneral();
+
+    JOptionPane.showMessageDialog(
+        this,
+        "Usuario eliminado correctamente.",
+        "Eliminación exitosa",
+        JOptionPane.INFORMATION_MESSAGE
+    );
+}
+
+public void sincronizarUsuariosDesdeTienda() {
+    if (tienda == null) {
+        return;
+    }
+    String fecha = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+    for (String correo : tienda.obtenerCorreosUsuarios()) {
+        boolean yaExiste = false;
+        for (String[] u : usuarios) {
+            if (u[3].equalsIgnoreCase(correo)) {
+                yaExiste = true;
+                break;
+            }
+        }
+        if (!yaExiste) {
+            String nombre = tienda.obtenerNombreUsuario(correo);
+            String alias = correo.contains("@") ? correo.substring(0, correo.indexOf('@')) : correo;
+            String rol = "admin@contiinuo.com".equalsIgnoreCase(correo) ? "Administrador" : "Vendedor";
+            usuarios.add(new String[]{
+                nombre,
+                "CC",
+                "---",
+                correo,
+                "---",
+                "Sede principal",
+                alias,
+                rol,
+                "Activo",
+                fecha
+            });
+        }
+    }
+    actualizarInformacionGeneral();
+}
 
 private void verPerfilUsuario() {
 
@@ -3126,7 +3234,7 @@ private void cargarUsuariosIniciales() {
     usuarios.clear();
 
     usuarios.add(new String[]{
-        "Administrador Principal",
+        "Luis Ferney Rodriguez Sanabria",
         "CC",
         "1000000001",
         "admin@contiinuo.com",
@@ -3134,66 +3242,6 @@ private void cargarUsuariosIniciales() {
         "Sede principal",
         "admin",
         "Administrador",
-        "Activo",
-        LocalDate.now().format(
-            DateTimeFormatter.ofPattern("dd/MM/yyyy")
-        )
-    });
-
-    usuarios.add(new String[]{
-        "Carlos Ramírez",
-        "CC",
-        "1000000002",
-        "gerencia@contiinuo.com",
-        "3000000001",
-        "Sede principal",
-        "carlos.ramirez",
-        "Gerente",
-        "Activo",
-        LocalDate.now().format(
-            DateTimeFormatter.ofPattern("dd/MM/yyyy")
-        )
-    });
-
-    usuarios.add(new String[]{
-        "Laura Martínez",
-        "CC",
-        "1000000003",
-        "ventas@contiinuo.com",
-        "3000000002",
-        "Sede principal",
-        "laura.martinez",
-        "Vendedor",
-        "Activo",
-        LocalDate.now().format(
-            DateTimeFormatter.ofPattern("dd/MM/yyyy")
-        )
-    });
-
-    usuarios.add(new String[]{
-        "Andrés Torres",
-        "CC",
-        "1000000004",
-        "caja@contiinuo.com",
-        "3000000003",
-        "Sede principal",
-        "andres.torres",
-        "Cajero",
-        "Activo",
-        LocalDate.now().format(
-            DateTimeFormatter.ofPattern("dd/MM/yyyy")
-        )
-    });
-
-    usuarios.add(new String[]{
-        "Mariana Gómez",
-        "CC",
-        "1000000005",
-        "contabilidad@contiinuo.com",
-        "3000000004",
-        "Sede principal",
-        "mariana.gomez",
-        "Contador",
         "Activo",
         LocalDate.now().format(
             DateTimeFormatter.ofPattern("dd/MM/yyyy")

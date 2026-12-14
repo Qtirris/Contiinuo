@@ -177,4 +177,18 @@ public class UsuariosPersistible implements Persistible {
         String clave = claveNormalizada(correo);
         return nombres.getOrDefault(clave, "Administrador");
     }
+
+    public boolean eliminarUsuario(String correo) {
+        String clave = claveNormalizada(correo);
+        if (clave.isEmpty() || !credenciales.containsKey(clave)) {
+            return false;
+        }
+        credenciales.remove(clave);
+        nombres.remove(clave);
+        return exportar();
+    }
+
+    public List<String> obtenerCorreos() {
+        return new ArrayList<>(credenciales.keySet());
+    }
 }

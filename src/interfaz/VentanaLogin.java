@@ -577,6 +577,7 @@ public class VentanaLogin extends JFrame {
 
     boton.setFocusPainted(false);
     boton.setBorderPainted(false);
+    boton.setOpaque(true);
     boton.setCursor(new Cursor(Cursor.HAND_CURSOR));
     boton.setPreferredSize(new Dimension(420, 45));
     boton.setMaximumSize(new Dimension(420, 45));

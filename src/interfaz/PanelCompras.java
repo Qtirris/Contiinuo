@@ -2,6 +2,8 @@ package interfaz;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 
 import java.awt.*;
@@ -204,6 +206,17 @@ public class PanelCompras extends JPanel {
         campoCosto = new JTextField();
         configurarCampo(campoCosto);
         formulario.add(campoCosto);
+
+        DocumentListener listenerTotal = new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) { calcularTotal(); }
+            @Override
+            public void removeUpdate(DocumentEvent e) { calcularTotal(); }
+            @Override
+            public void changedUpdate(DocumentEvent e) { calcularTotal(); }
+        };
+        campoCantidad.getDocument().addDocumentListener(listenerTotal);
+        campoCosto.getDocument().addDocumentListener(listenerTotal);
 
         formulario.add(Box.createVerticalStrut(20));
 

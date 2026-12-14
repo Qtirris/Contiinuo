@@ -76,6 +76,7 @@ public class VentanaPrincipal extends JFrame {
     private PanelContabilidad panelContabilidad;
     private PanelBuscar panelBuscar;
     private PanelCierreDia panelCierreDia;
+    private PanelAdministrador panelAdministrador;
 
     private JLabel valorVentasDia;
     private JLabel valorProductos;
@@ -222,8 +223,10 @@ public class VentanaPrincipal extends JFrame {
         // MÓDULOS ADICIONALES
         // ======================================
 
+        panelAdministrador = new PanelAdministrador(this.tienda);
+
         panelContenido.add(
-            new PanelAdministrador(),
+            panelAdministrador,
             "Administrador"
         );
 
@@ -678,6 +681,7 @@ public class VentanaPrincipal extends JFrame {
         boton.setBorderPainted(false);
 
         boton.setContentAreaFilled(true);
+        boton.setOpaque(true);
 
 
         // EFECTO HOVER
@@ -1420,6 +1424,9 @@ public class VentanaPrincipal extends JFrame {
                 break;
             case "Cierre":
                 if (panelCierreDia != null) panelCierreDia.actualizarDatos();
+                break;
+            case "Administrador":
+                if (panelAdministrador != null) panelAdministrador.sincronizarUsuariosDesdeTienda();
                 break;
             default:
                 break;

@@ -496,6 +496,14 @@ public class Tienda {
         return usuarios.obtenerNombre(correo);
     }
 
+    public boolean eliminarUsuario(String correo) {
+        return usuarios.eliminarUsuario(correo);
+    }
+
+    public java.util.List<String> obtenerCorreosUsuarios() {
+        return usuarios.obtenerCorreos();
+    }
+
     public String toString() {
         return "Tienda [próxima factura #" + consecutivoFactura + "]";
     }

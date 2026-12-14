@@ -19,10 +19,11 @@ public class Main {
             ));
         });
 
-        // Establecer el aspecto visual del sistema
+        // Usar LookAndFeel multiplataforma para que los botones con colores personalizados
+        // se rendericen correctamente en macOS (Aqua ignora setBackground sin esto)
         try {
             UIManager.setLookAndFeel(
-                UIManager.getSystemLookAndFeelClassName()
+                UIManager.getCrossPlatformLookAndFeelClassName()
             );
         } catch (Exception e) {
             // Se usa el LookAndFeel por defecto si falla
