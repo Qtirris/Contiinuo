@@ -73,7 +73,7 @@ public class ProductoPersistible implements Persistible {
     }
 
     /**
-     * Guarda el producto actual en el archivo, lanzando {@link PersistenciaException} si falla.
+     * Guarda el producto actual en el archivo, lanzando PersistenciaException si falla.
      */
     public void guardarConExcepcion() throws PersistenciaException {
         ultimoError = "";
@@ -82,9 +82,6 @@ public class ProductoPersistible implements Persistible {
             throw new PersistenciaException(ultimoError);
         }
         List<String> lineas = leerLineas();
-        if (lineas.isEmpty()) {
-            lineas.addAll(encabezado());
-        }
 
         String nueva = armarLinea(producto);
         boolean reemplazada = false;
@@ -111,7 +108,7 @@ public class ProductoPersistible implements Persistible {
     }
 
     /**
-     * Carga el producto cuyo ID coincide con {@code idBuscado}, lanzando {@link PersistenciaException} si falla la lectura.
+     * Carga el producto cuyo ID coincide con idBuscado, lanzando PersistenciaException si falla la lectura.
      */
     public boolean cargarConExcepcion() throws PersistenciaException {
         ultimoError = "";
@@ -149,11 +146,11 @@ public class ProductoPersistible implements Persistible {
     }
 
     /**
-     * Exporta toda la lista de productos, lanzando {@link PersistenciaException} si falla la escritura.
+     * Exporta toda la lista de productos, lanzando PersistenciaException si falla la escritura.
      */
     public void exportarConExcepcion() throws PersistenciaException {
         ultimoError = "";
-        List<String> lineas = new ArrayList<>(encabezado());
+        List<String> lineas = new ArrayList<>();
         for (Producto p : productos) {
             if (p != null) {
                 lineas.add(armarLinea(p));
@@ -175,8 +172,8 @@ public class ProductoPersistible implements Persistible {
     }
 
     /**
-     * Importa todos los productos del archivo, lanzando {@link PersistenciaException} si falla la lectura.
-     * Las líneas corruptas se registran en {@link #getErrores()} sin interrumpir la carga de las válidas.
+     * Importa todos los productos del archivo, lanzando PersistenciaException si falla la lectura.
+     * Las líneas corruptas se registran en getErrores() sin interrumpir la carga de las válidas.
      */
     public void importarConExcepcion() throws PersistenciaException {
         ultimoError = "";
@@ -231,16 +228,6 @@ public class ProductoPersistible implements Persistible {
             return "";
         }
         return dato.replace(";", ",").replace("\r", " ").replace("\n", " ");
-    }
-
-    private List<String> encabezado() {
-        ArrayList<String> lineas = new ArrayList<>();
-        lineas.add("#v1");
-        lineas.add("#Las ultimas 4 columnas de todo producto son: ID;stockVendido;garantia;gananciaAcumulada");
-        lineas.add("#Consola;nombre;ubicacion;plataforma;costoCompra;gananciaMinima;stock;stockMinimo;original;chipeada;portatil;...");
-        lineas.add("#Sonido;nombre;ubicacion;marca;costoCompra;gananciaMinima;stock;stockMinimo;potencia;original;microfono;bateria;tipoSonido;...");
-        lineas.add("#Varios;nombre;ubicacion;marca;especificacion;costoCompra;gananciaMinima;stock;stockMinimo;original;tipoVarios;...");
-        return lineas;
     }
 
     // ===================== ARMAR EL PRODUCTO (leer) =====================
@@ -368,7 +355,7 @@ public class ProductoPersistible implements Persistible {
     // ===================== ARCHIVO =====================
 
     private boolean esLineaDeDatos(String linea) {
-        return !linea.isBlank() && !linea.startsWith("#");
+        return !linea.isBlank();
     }
 
     // El ID es siempre la 4.a columna contando desde el final. -1 si la linea no se entiende.
