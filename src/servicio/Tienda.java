@@ -7,6 +7,9 @@ import modelo.Factura;
 import modelo.Producto;
 import modelo.Sonido;
 import modelo.Varios;
+import excepciones.DatoInvalidoException;
+import excepciones.ProductoDuplicadoException;
+import excepciones.ProductoNoEncontradoException;
 
 // Tienda: las REGLAS del negocio y la coordinación.
 // REGLA DE ORO: Tienda NUNCA lee (no hay Scanner) y NUNCA imprime (no hay println).
@@ -48,6 +51,18 @@ public class Tienda {
     //  Esa búsqueda es PARCIAL (contiene el texto) e ignora mayúsculas.
     //  Devuelve null si el texto está vacío; aquí lo convertimos en lista vacía.
     // ======================================================================
+
+    //Se implementa este nuevo metodo para no repetir codigo debido a los cambios de la clase inventario
+
+    private Producto buscarProducto(int id){
+        try {
+            return inventario.buscarPorId(id);
+        } catch (ProductoNoEncontradoException e) {
+            return null;
+        }
+    }
+
+
     private ArrayList<Producto> coincidencias(String nombre) {
         ArrayList<Producto> lista = inventario.buscarPorNombre(nombre);
         if (lista == null) {
@@ -127,16 +142,20 @@ public class Tienda {
             default:
                 return "Tipo de producto no válido.";
         }
+        try {
+            if (!inventario.registrarProducto(p)) {
+                return "No se pudo registrar el producto.";
+            }
+            return null;
 
-        if (!inventario.registrarProducto(p)) {
-            return "No se pudo registrar el producto.";
+        } catch (DatoInvalidoException | ProductoDuplicadoException e) {
+            return e.getMessage();
         }
-        return null;
     }
 
     // ---------- REPONER STOCK (por ID) ----------
     public String reponerProducto(int id, int cantidad, int costoUnitario, String proveedor) {
-        Producto p = inventario.buscarPorId(id);
+        Producto p = buscarProducto(id);
         if (p == null) {
             return "Ese producto no existe.";
         }
@@ -163,8 +182,12 @@ public class Tienda {
     }
 
     // ---------- RETIRAR PRODUCTO (por ID) ----------
-    public boolean retirarProducto(int id) {
-        return inventario.retirarProducto(id);
+    public boolean retirarProducto(int id){
+        try {
+            return inventario.retirarProducto(id);
+        } catch (ProductoNoEncontradoException e) {
+            return false;
+        }
     }
 
     // ---------- VENTA ----------
@@ -182,7 +205,7 @@ public class Tienda {
     }
 
     public String agregarItem(Factura factura, int id, int cantidad, int precioFinal) {
-        Producto p = inventario.buscarPorId(id);
+        Producto p = buscarProducto(id);
         if (p == null) {
             return "Ese producto no existe.";
         }
@@ -203,9 +226,10 @@ public class Tienda {
 
     // true si el producto llegó al stock mínimo o quedó por debajo.
     public boolean alertaReposicion(int id) {
-        Producto p = inventario.buscarPorId(id);
+        Producto p = buscarProducto(id);
         return p != null && !p.hayStockSobra();
     }
+
 
     // Cierra la venta: la registra en Caja y avanza el consecutivo. Devuelve error o null.
     public String cerrarVenta(Factura factura) {
@@ -237,7 +261,7 @@ public class Tienda {
     // Detalle completo de un producto. Aquí está el POLIMORFISMO: p.detalle() lo responde
     // cada subclase a su manera y nadie pregunta de qué tipo es.  null si no existe.
     public String detalleProducto(int id) {
-        Producto p = inventario.buscarPorId(id);
+        Producto p = buscarProducto(id);
         if (p == null) {
             return null;
         }
@@ -245,7 +269,7 @@ public class Tienda {
     }
 
     public boolean cambiarUbicacion(int id, String nueva) {
-        Producto p = inventario.buscarPorId(id);
+        Producto p = buscarProducto(id);
         if (p == null) {
             return false;
         }
@@ -281,10 +305,10 @@ public class Tienda {
         }
         return reponerProducto(p.getID(), cantidad, costoUnitario, proveedor);
     }
-
-    public boolean retirarDeCasilla(int fila, int columna) {
+    public boolean retirarDeCasilla(int fila, int columna){
         Producto p = productoEn(fila, columna);
-        return p != null && inventario.retirarProducto(p.getID());
+
+        return p != null && retirarProducto(p.getID());
     }
 
     // ---------- LISTAS Y REPORTES ----------
