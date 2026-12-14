@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -395,22 +394,10 @@ public class ProductoPersistible implements Persistible {
         }
     }
 
-    /*
-    Escritura segura: primero se escribe un archivo temporal, se guarda una copia .bak del archivo
-    anterior y solo al final se reemplaza el real. Asi, si algo falla a la mitad, no se pierden datos.
-    */
     private void escribir(List<String> lineas) throws PersistenciaException {
         try {
             Files.createDirectories(archivo.toAbsolutePath().getParent());   // crea datos/ si no existe
-
-            Path temporal = archivo.resolveSibling(archivo.getFileName() + ".tmp");
-            Path copia = archivo.resolveSibling(archivo.getFileName() + ".bak");
-
-            Files.write(temporal, lineas, StandardCharsets.UTF_8);
-            if (Files.exists(archivo)) {
-                Files.copy(archivo, copia, StandardCopyOption.REPLACE_EXISTING);
-            }
-            Files.move(temporal, archivo, StandardCopyOption.REPLACE_EXISTING);
+            Files.write(archivo, lineas, StandardCharsets.UTF_8);
         } catch (IOException e) {
             ultimoError = "No se pudo guardar el archivo: " + e.getMessage();
             throw new PersistenciaException("No se pudo guardar. Cierre el archivo e intente de nuevo.", e);
