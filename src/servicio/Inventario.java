@@ -16,16 +16,16 @@ public class Inventario{
             throw new DatoInvalidoException("No se pudo registrar: datos invalidos");
         }
         if (Inv.contains(producto)){
-            throw new ProductoInvalidoException("el producto ya esta registrado");
+            throw new ProductoDuplicadoException("el producto ya esta registrado");
         }
-        inv.add(producto);
+        Inv.add(producto);
         return true;   //EL producto ya esta dentro/
     }
 
     public boolean retirarProducto(int id) throws ProductoNoEncontradoException{//Recibe ID
         Producto p = buscarPorId(id);
         Inv.remove(p);
-        return true
+        return true;
     }
 
     public boolean retirarProducto(Producto p) throws ProductoNoEncontradoException{
@@ -33,7 +33,7 @@ public class Inventario{
         if(!Inv.contains(p)){
             throw new ProductoNoEncontradoException("Producto no encontrado");
         }
-        Inv.remove(p)
+        Inv.remove(p);
         return true;
     }
 
@@ -46,6 +46,7 @@ public class Inventario{
   
         if (nombre == null || nombre.trim().isEmpty()) {
             return null;
+        }
         nombre=nombre.trim().toLowerCase();
         
         if (nombre.isEmpty()) {
