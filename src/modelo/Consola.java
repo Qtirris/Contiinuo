@@ -17,7 +17,8 @@ public class Consola extends Producto {
     */
 
     public Consola(String[] param1 , int[] param2, boolean[] param3){
-        super(param1,param2);
+        super(validarTextos(param1, 3), validarEnteros(param2, 4));
+        validarBanderas(param3, 3);
         this.plataforma=param1[2];
         this.original=param3[0];
         this.chipeada=param3[1];

@@ -23,7 +23,10 @@ public class Varios extends Producto {
     */
 
     public Varios(String[] param1, int[] param2, boolean original, tipoVarios tipo){
-        super(param1, param2);
+        super(validarTextos(param1, 4), validarEnteros(param2, 4));
+        if (tipo == null) {
+            throw new IllegalArgumentException("El tipo de varios no puede ser null.");
+        }
         this.marca=param1[2];
         this.especificacion=param1[3];
         this.original = original;

@@ -20,7 +20,11 @@ public class Sonido extends Producto {
     */
 
     public Sonido(String[] param1 , int[] param2, boolean[] param3, tipoSonido tipo){
-        super(param1,param2);
+        super(validarTextos(param1, 3), validarEnteros(param2, 5));
+        validarBanderas(param3, 3);
+        if (tipo == null) {
+            throw new IllegalArgumentException("El tipo de sonido no puede ser null.");
+        }
         this.marca=param1[2];
         this.potencia=param2[4];
         this.original=param3[0];

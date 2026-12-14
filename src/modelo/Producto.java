@@ -31,15 +31,38 @@ public abstract class Producto{
     param2[]={costoCompra,gananciaMinima,stock,stockMinimo}           ints
     */
     public Producto(String[] param1, int[] param2){
-        
+        validarTextos(param1, 2);
+        validarEnteros(param2, 4);
+
         this.ID=contadorId++;
-        
+
         this.nombre=param1[0];
         this.ubicacion=param1[1];
         this.costoCompra=param2[0];
         this.gananciaMinima=param2[1];
         this.stock=param2[2];
         this.stockMinimo=param2[3];
+    }
+
+    protected static String[] validarTextos(String[] param1, int min) {
+        if (param1 == null || param1.length < min) {
+            throw new IllegalArgumentException("param1 debe tener al menos " + min + " elementos.");
+        }
+        return param1;
+    }
+
+    protected static int[] validarEnteros(int[] param2, int min) {
+        if (param2 == null || param2.length < min) {
+            throw new IllegalArgumentException("param2 debe tener al menos " + min + " elementos.");
+        }
+        return param2;
+    }
+
+    protected static boolean[] validarBanderas(boolean[] param3, int min) {
+        if (param3 == null || param3.length < min) {
+            throw new IllegalArgumentException("param3 debe tener al menos " + min + " elementos.");
+        }
+        return param3;
     }
 
 //=====================NOMBRE====================
