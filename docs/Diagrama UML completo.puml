@@ -1,0 +1,966 @@
+@startuml Contiinuo_Completo_Actualizado
+' Fuente: Qtirris/Contiinuo, rama produccion, árbol Git 5fb5ae736a783bc7ebc179ebe3010c7fa2eba646
+' Clases anonimas de Swing y tipos de biblioteca auxiliares no detallados.
+' Las vistas parciales repiten referencias externas sin duplicar su definicion completa.
+title Contiinuo | Diagrama de clases completo
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 60
+skinparam ranksep 75
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam classFontSize 14
+skinparam classAttributeFontSize 12
+skinparam ArrowFontSize 11
+skinparam classBorderColor #526478
+skinparam classBackgroundColor #FFFFFF
+skinparam ArrowColor #627286
+skinparam packageBorderColor #8C9BAB
+hide circle
+hide empty members
+
+package modelo #F0F7F3 {
+  abstract class Producto {
+    - {static} contadorId : int
+    - ID : int {readOnly}
+    - nombre : String
+    - ubicacion : String
+    - costoCompra : int
+    - gananciaMinima : int
+    - stock : int
+    - stockMinimo : int
+    - stockVendido : int
+    - garantia : int
+    - gananciaAcumulada : int
+    + Producto(param1 : String[], param2 : int[])
+    + {abstract} datosParaArchivo() : String[]
+    # {static} validarTextos(param1 : String[], min : int) : String[]
+    # {static} validarEnteros(param2 : int[], min : int) : int[]
+    # {static} validarBanderas(param3 : boolean[], min : int) : boolean[]
+    + getNombre() : String
+    + setNombre(nuevoNombre : String) : boolean
+    + getCategoria() : String
+    + getUbicacion() : String
+    + setUbicacion(nuevaUbicacion : String) : boolean
+    + getCostoCompra() : int
+    + setCostoCompra(nuevoCosto : int) : boolean
+    + getGananciaMinima() : int
+    + setGananciaMinima(nuevaGanancia : int) : boolean
+    + getStock() : int
+    + setStock(nuevoStock : int) : boolean
+    + getStockMinimo() : int
+    + setStockMinimo(nuevoStockMinimo : int) : boolean
+    + getStockVendido() : int
+    + registrarVenta(cantidad : int) : void
+    + getGananciaAcumulada() : int
+    + registrarGanancia(ganancia : int) : void
+    + setStockVendido(vendido : int) : boolean
+    + getGarantia() : int
+    + setGarantia(nuevaGarantia : int) : boolean
+    + getPrecioMinimo() : int
+    + getID() : int
+    + {static} getContador() : int
+    + {static} fijarContador(siguienteId : int) : void
+    + calcularGanancia(precioVenta : int) : int
+    + reponer(cantidad : int) : boolean
+    + descontar(cantidad : int, dañado : boolean) : boolean
+    + hayStock() : boolean
+    + hayStockSobra() : boolean
+    + toString() : String
+    + {abstract} detalle() : String
+  }
+
+  class Consola {
+    - plataforma : String
+    - original : boolean
+    - chipeada : boolean
+    - portatil : boolean
+    + Consola(param1 : String[], param2 : int[], param3 : boolean[])
+    + getPlataforma() : String
+    + datosParaArchivo() : String[]
+    + detalle() : String
+  }
+
+  class Sonido {
+    - marca : String
+    - original : boolean
+    - microfono : boolean
+    - bateria : boolean
+    - potencia : int
+    - tipo : tipoSonido
+    + Sonido(param1 : String[], param2 : int[], param3 : boolean[], tipo : tipoSonido)
+    + getMarca() : String
+    + getTipo() : tipoSonido
+    - setGarantiaDefecto(tipo : tipoSonido) : void
+    - tipoSonidoTexto(tipo : tipoSonido) : String
+    + datosParaArchivo() : String[]
+    + detalle() : String
+  }
+
+  enum "Sonido.tipoSonido" as TipoSonido {
+    CABINA
+    BAFLE
+    PARLANTE
+    AUDIFONO
+    RADIO
+  }
+
+  class Varios {
+    - marca : String
+    - especificacion : String
+    - original : boolean
+    - tipo : tipoVarios
+    + Varios(param1 : String[], param2 : int[], original : boolean, tipo : tipoVarios)
+    + getMarca() : String
+    + getEspecificacion() : String
+    + getTipo() : tipoVarios
+    - setGarantiaPorDefecto(tipo : tipoVarios) : void
+    - tipoTexto() : String
+    + datosParaArchivo() : String[]
+    + detalle() : String
+  }
+
+  enum "Varios.tipoVarios" as TipoVarios {
+    CABLE
+    GAMEPAD
+    POWERBANK
+    MALETA
+    SOMBRILLA
+    OTRO
+  }
+
+  class Cliente {
+    - nombre : String
+    - telefono : String
+    + Cliente(nombre : String, telefono : String)
+    + getNombre() : String
+    + getTelefono() : String
+    + toString() : String
+  }
+
+  class Factura {
+    - {static} registro : ArrayList<Factura>
+    - nombreCliente : String
+    - numeroProductos : int
+    - telefono : String
+    - total : int
+    - ganancia : int
+    - medioDePago : String
+    - detalle : String
+    + Factura(nombreCliente : String, telefono : String, medioDePago : String)
+    + {static} getRegistro() : ArrayList<Factura>
+    + getNombreCliente() : String
+    + getTelefono() : String
+    + setNumero(nuevoNumero : int) : void
+    + getNumero() : int
+    + setTotal(nuevoTotal : int) : void
+    + getTotal() : int
+    + setGanancia(gananciaProducto : int, cantidad : int) : void
+    + getGanancia() : int
+    + getMedioDePago() : String
+    + getDetalle() : String
+    + agregarItem(punto : Producto, canti : int, precioVenta : int) : void
+    + imprimir() : String
+    + {static} cantidadRegistros() : int
+    + {static} guardar(r : Factura) : void
+    + {static} terminarDia() : void
+    + {static} getposition(eleccion : int) : Factura
+  }
+
+  interface Persistible {
+    + guardar() : boolean
+    + cargar() : boolean
+    + importar() : boolean
+    + exportar() : boolean
+  }
+}
+
+package archivo #FFF4E5 {
+  class ClientesPersistible {
+    - archivo : Path {readOnly}
+    - cliente : Cliente
+    - telefonoBuscado : String
+    - clientes : ArrayList<Cliente>
+    - ultimoError : String
+    + setCliente(cliente : Cliente) : void
+    + getCliente() : Cliente
+    + setTelefonoBuscado(telefono : String) : void
+    + getUltimoError() : String
+    + getClientes() : ArrayList<Cliente>
+    + setClientes(clientes : ArrayList<Cliente>) : void
+    + importar() : boolean
+    + exportar() : boolean
+    + guardar() : boolean
+    + cargar() : boolean
+  }
+
+  class ProductoPersistible {
+    + {static} RUTA_POR_DEFECTO : String {readOnly}
+    - {static} SEPARADOR : String {readOnly}
+    - {static} COLUMNAS_FINALES : int {readOnly}
+    - {static} COLUMNAS_CONSOLA : int {readOnly}
+    - {static} COLUMNAS_SONIDO : int {readOnly}
+    - {static} COLUMNAS_VARIOS : int {readOnly}
+    - archivo : Path {readOnly}
+    - producto : Producto
+    - idBuscado : int
+    - productos : ArrayList<Producto>
+    - errores : ArrayList<String>
+    - ultimoError : String
+    + ProductoPersistible()
+    + ProductoPersistible(ruta : String)
+    + ProductoPersistible(archivo : Path)
+    + setProducto(producto : Producto) : void
+    + getProducto() : Producto
+    + setIdBuscado(id : int) : void
+    + setProductos(productos : ArrayList<Producto>) : void
+    + getProductos() : ArrayList<Producto>
+    + getErrores() : ArrayList<String>
+    + getUltimoError() : String
+    + guardar() : boolean
+    + guardarConExcepcion() : void
+    + cargar() : boolean
+    + cargarConExcepcion() : boolean
+    + exportar() : boolean
+    + exportarConExcepcion() : void
+    + importar() : boolean
+    + importarConExcepcion() : void
+    - armarLinea(p : Producto) : String
+    - limpiar(dato : String) : String
+    - encabezado() : List<String>
+    - crearDesdeLinea(linea : String) : Producto
+    - crearConsola(c : String[]) : Consola
+    - crearSonido(c : String[]) : Sonido
+    - crearVarios(c : String[]) : Varios
+    - entero(texto : String) : int
+    - booleano(texto : String) : boolean
+    - nombre(texto : String) : String
+    - validarNoNegativos(valores : int[]) : void
+    - esLineaDeDatos(linea : String) : boolean
+    - idDeLinea(linea : String) : int
+    - leerLineas() : List<String>
+    - escribir(lineas : List<String>) : void
+    - mensaje(e : Exception) : String
+  }
+
+  class FacturaPersistible {
+    - {static} SEP : String {readOnly}
+    - ruta : Path {readOnly}
+    - ultimoError : String
+    - factura : Factura
+    + FacturaPersistible(nombreArchivo : String, f : Factura)
+    + FacturaPersistible(nombreArchivo : String)
+    + setFactura(factura : Factura) : void
+    + getFactura() : Factura
+    + getUltimoError() : String
+    + guardarConExcepcion() : void
+    + cargarConExcepcion() : void
+    + exportarConExcepcion() : void
+    + importarConExcepcion() : void
+    + guardar() : boolean
+    + cargar() : boolean
+    + importar() : boolean
+    + exportar() : boolean
+    - asegurarDirectorioPadre() : void
+    - formatearLinea(f : Factura) : String
+    - limpiar(texto : String) : String
+    - parsearFactura(linea : String, prefijoError : String) : Factura
+  }
+}
+
+package servicio #EAF2FC {
+  class Tienda {
+    - {static} COLUMNAS : int {readOnly}
+    - inventario : Inventario
+    - caja : Caja
+    - contabilidad : Contabilidad
+    - consecutivoFactura : int
+    - ultimoComprobante : String
+    - ultimaFactura : String
+    + Tienda()
+    + getInventario() : Inventario
+    + getCaja() : Caja
+    + getConsecutivoFactura() : int
+    + ultimoComprobante() : String
+    + ultimaFactura() : String
+    - buscarProducto(id : int) : Producto
+    - coincidencias(nombre : String) : ArrayList<Producto>
+    + idPorNombre(nombre : String) : int
+    + listarPorNombre(nombre : String) : String
+    + registrarProducto(tipo : int, textos : String[], numeros : int[], banderas : boolean[], subtipo : int) : String
+    + reponerProducto(id : int, cantidad : int, costoUnitario : int, proveedor : String) : String
+    + retirarProducto(id : int) : boolean
+    + iniciarVenta(cliente : String, telefono : String, medio : int) : Factura
+    + agregarItem(factura : Factura, id : int, cantidad : int, precioFinal : int) : String
+    + alertaReposicion(id : int) : boolean
+    + cerrarVenta(factura : Factura) : String
+    + buscarPorTexto(texto : String) : String
+    + detalleProducto(id : int) : String
+    + cambiarUbicacion(id : int, nueva : String) : boolean
+    + cuadricula() : String
+    - productoEn(fila : int, columna : int) : Producto
+    + consultarCasilla(fila : int, columna : int) : String
+    + reponerEnCasilla(fila : int, columna : int, cantidad : int, costoUnitario : int, proveedor : String) : String
+    + retirarDeCasilla(fila : int, columna : int) : boolean
+    + listaDeCompras() : String
+    + cierreDelDia() : String
+    - guardarCliente(factura : Factura) : void
+    + resumenContable() : String
+    + reporteMasVendido() : String
+    + reporteMenosVendido() : String
+    + reporteMasRentable() : String
+    + reporteMedioDePago() : String
+    + totalVendido() : String
+    + gananciaTotal() : String
+    + toString() : String
+  }
+
+  class Inventario {
+    - Inv : ArrayList<Producto>
+    - {static} COLUMNAS : int {readOnly}
+    - {static} ANCHO_CASILLA : int {readOnly}
+    + registrarProducto(producto : Producto) : boolean
+    + retirarProducto(id : int) : boolean
+    + retirarProducto(p : Producto) : boolean
+    + buscarPorNombre(nombre : String) : ArrayList<Producto>
+    + buscarPorId(id : int) : Producto
+    + mostrar() : void
+    + porAgotarse() : void
+    - armarCuadricula() : Producto[][]
+    - ajustar(texto : String) : String
+    + revisarStock() : String
+    + buscarPorPlataforma(plataforma : String) : ArrayList<Consola>
+    + buscarPorMarca(marca : String) : ArrayList<Sonido>
+    + buscarPorTipo(tipo : Sonido.tipoSonido) : ArrayList<Sonido>
+    + buscarPorTipo(tipo : Varios.tipoVarios) : ArrayList<Varios>
+    + getCantidadProductos() : int
+    + getProducto(posicion : int) : Producto
+    + estaLleno() : boolean
+    + buscarProductoPorNombre(nombre : String) : Producto
+  }
+
+  class Caja {
+    - facturasEmitidas : int
+    - totalVendido : int
+    - gananciaTotal : int
+    - totalEfectivo : int
+    - totalTransferencia : int
+    - totalOtros : int
+    - totalNequi : int
+    + Caja()
+    + registrarVenta(factura : Factura) : boolean
+    + generarReporteVentasPorMedioPago() : String
+    + calcularTicketPromedio() : int
+    - formatoPesos(valor : int) : String
+    + resumenDelDia() : String
+    + getFacturasEmitidas() : int
+    + getTotalVendido() : int
+    + getGananciaTotal() : int
+    + getTotalNequi() : int
+    + getTotalEfectivo() : int
+    + getTotalTransferencia() : int
+    + getTotalOtros() : int
+  }
+
+  class Contabilidad {
+    - caja : Caja
+    - inventario : Inventario
+    - sc : Scanner
+    + Contabilidad(caja : Caja, inventario : Inventario, sc : Scanner)
+    + mostrarMenu() : void
+    + generarReporteVentasPorMedioPago() : String
+    + generarResumenGeneral() : String
+    + generarReporteProductos() : String
+    + generarReporteProductosMenosVendidos() : String
+    + generarReporteProductosMasRentables() : String
+  }
+
+  class Lector {
+    - {static} sc : Scanner {readOnly}
+    + {static} leerEntero(pregunta : String) : int
+    + {static} leerTexto(pregunta : String) : String
+    + {static} leerSiNo(pregunta : String) : boolean
+  }
+}
+
+package interfaz #F4EEFA {
+  class VentanaLogin {
+    - campoCorreo : JTextField
+    - campoContrasena : JPasswordField
+    - recordarCorreo : JCheckBox
+    - botonMostrar : JButton
+    - contrasenaVisible : boolean
+    + VentanaLogin()
+    - crearPanelIzquierdo() : JPanel
+    - crearPanelDerecho() : JPanel
+    - crearEtiqueta(texto : String) : JLabel
+    - crearCampoTexto() : JTextField
+    - crearCampoContrasena() : JPasswordField
+    - crearBoton(texto : String) : JButton
+    - mostrarContrasena() : void
+    - iniciarSesion() : void
+    + {static} main(args : String[]) : void
+  }
+
+  class VentanaRegistro {
+    - campoNombre : JTextField
+    - campoCorreo : JTextField
+    - campoTelefono : JTextField
+    - campoContrasena : JPasswordField
+    - ventanaAnterior : JFrame
+    + VentanaRegistro(ventanaAnterior : JFrame)
+    - crearPanelIzquierdo() : JPanel
+    - crearPanelDerecho() : JPanel
+    - crearEtiqueta(texto : String) : JLabel
+    - crearCampoTexto(placeholder : String) : JTextField
+    - crearCampoContrasena() : JPasswordField
+    - crearBoton(texto : String, color : Color) : JButton
+    - crearCuenta() : void
+    - volverLogin() : void
+    + {static} main(args : String[]) : void
+  }
+
+  class VentanaCambioContrasena {
+    - campoCorreo : JTextField
+    - campoNuevaContrasena : JPasswordField
+    - campoConfirmarContrasena : JPasswordField
+    - ventanaAnterior : JFrame
+    + VentanaCambioContrasena(ventanaAnterior : JFrame)
+    - crearPanelIzquierdo() : JPanel
+    - crearPanelDerecho() : JPanel
+    - crearEtiqueta(texto : String) : JLabel
+    - crearCampoTexto(placeholder : String) : JTextField
+    - crearCampoContrasena() : JPasswordField
+    - crearBoton(texto : String, color : Color) : JButton
+    - cambiarContrasena() : void
+    - volverLogin() : void
+    + {static} main(args : String[]) : void
+  }
+  class VentanaPrincipal {
+    - panelContenido : JPanel
+    - cardLayout : CardLayout
+    - botonActivo : JButton
+    - moduloActivo : String
+    - botonesMenu : Map<String, JButton> {readOnly}
+    - tienda : Tienda {readOnly}
+    + VentanaPrincipal()
+    - crearBarraLateral() : JPanel
+    - agregarBotonMenu(barra : JPanel, icono : String, texto : String, modulo : String) : void
+    - crearBotonMenu(icono : String, texto : String) : JButton
+    - crearBarraSuperior() : JPanel
+    - crearBotonSuperior(texto : String, icono : String) : JButton
+    - crearPanelInicio() : JPanel
+    - crearTarjeta(titulo : String, valor : String, descripcion : String) : JPanel
+    - crearAcceso(icono : String, texto : String, modulo : String) : JButton
+    - mostrarModulo(modulo : String) : void
+    - obtenerNombreIcono(modulo : String) : String
+    + {static} main(args : String[]) : void
+  }
+  class PanelInventario {
+    - inventario : Inventario {readOnly}
+    - AZUL : Color {readOnly}
+    - AZUL_OSCURO : Color {readOnly}
+    - FONDO : Color {readOnly}
+    - TEXTO : Color {readOnly}
+    - VERDE : Color {readOnly}
+    - ROJO : Color {readOnly}
+    - NARANJA : Color {readOnly}
+    - tabla : JTable
+    - modeloTabla : DefaultTableModel
+    - ordenadorTabla : TableRowSorter<DefaultTableModel>
+    - campoBuscar : JTextField
+    - filtroCategoria : JComboBox<String>
+    - filtroEstado : JComboBox<String>
+    - cantidadProductos : JLabel
+    - productosDisponibles : JLabel
+    - productosStockBajo : JLabel
+    - productosAgotados : JLabel
+    + PanelInventario(inventario : Inventario)
+    - construirPanel() : void
+    - crearEncabezado() : JPanel
+    - crearEstadisticas() : JPanel
+    - crearTarjeta(titulo : String, valor : JLabel, color : Color) : JPanel
+    - crearPanelTabla() : JPanel
+    - crearControlesTabla() : JPanel
+    - crearTabla() : JScrollPane
+    - crearBotonesAccion() : JPanel
+    + actualizarTabla() : void
+    - filtrarTabla() : void
+    - obtenerEstado(producto : Producto) : String
+    - verDetalles() : void
+    - mostrarDetallesProducto(producto : Producto) : void
+    - eliminarProducto() : void
+    - registrarProducto() : void
+  }
+  class PanelVentas {
+    - tienda : Tienda {readOnly}
+    - AZUL_OSCURO : Color {readOnly}
+    - AZUL : Color {readOnly}
+    - FONDO : Color {readOnly}
+    - TEXTO : Color {readOnly}
+    - tablaProductos : JTable
+    - modeloProductos : DefaultTableModel
+    - campoBuscar : JTextField
+    - tablaCarrito : JTable
+    - modeloCarrito : DefaultTableModel
+    - campoCliente : JTextField
+    - campoTelefono : JTextField
+    - comboPago : JComboBox<String>
+    - etiquetaTotal : JLabel
+    - carrito : ArrayList<ItemCarrito>
+    + PanelVentas(tienda : Tienda)
+    - agregarEncabezado() : void
+    - agregarContenido() : void
+    - crearPanelProductos() : JPanel
+    - crearPanelVenta() : JPanel
+    - crearDatosVenta() : JPanel
+    - buscarProductoPorId(id : int) : Producto
+    - actualizarProductos() : void
+    - filtrarProductos() : void
+    - agregarAlCarrito() : void
+    - actualizarCarrito() : void
+    - quitarDelCarrito() : void
+    - finalizarVenta() : void
+  }
+  class "PanelVentas.ItemCarrito" as ItemCarrito <<interna privada>> {
+    - producto : Producto
+    - cantidad : int
+    + ItemCarrito(producto : Producto, cantidad : int)
+  }
+  class PanelCompras {
+    - tienda : Tienda {readOnly}
+    - inventario : Inventario {readOnly}
+    - AZUL_OSCURO : Color {readOnly}
+    - AZUL : Color {readOnly}
+    - FONDO : Color {readOnly}
+    - TEXTO : Color {readOnly}
+    - BLANCO : Color {readOnly}
+    - tablaProductos : JTable
+    - modeloTabla : DefaultTableModel
+    - campoProveedor : JTextField
+    - campoCantidad : JTextField
+    - campoCosto : JTextField
+    - etiquetaTotal : JLabel
+    - etiquetaProductoSeleccionado : JLabel
+    - botonRegistrar : JButton
+    - botonLimpiar : JButton
+    + PanelCompras(tienda : Tienda)
+    - construirInterfaz() : void
+    - crearEncabezado() : JPanel
+    - crearPanelProductos() : JPanel
+    - crearPanelRegistro() : JPanel
+    - crearTarjeta() : JPanel
+    - crearEtiqueta(texto : String) : JLabel
+    - configurarCampo(campo : JTextField) : void
+    - actualizarTabla() : void
+    - mostrarProductoSeleccionado() : void
+    - calcularTotal() : void
+    - registrarCompra() : void
+    - limpiarFormulario() : void
+  }
+  class VentanaRegistroProducto {
+    - inventario : Inventario {readOnly}
+    - selectorCategoria : JComboBox<String>
+    - campoNombre : JTextField
+    - campoUbicacion : JTextField
+    - campoCosto : JTextField
+    - campoGanancia : JTextField
+    - campoStock : JTextField
+    - campoStockMinimo : JTextField
+    - cardLayout : CardLayout
+    - panelEspecifico : JPanel
+    - campoPlataforma : JTextField
+    - consolaOriginal : JCheckBox
+    - consolaChipeada : JCheckBox
+    - consolaPortatil : JCheckBox
+    - campoMarcaSonido : JTextField
+    - campoPotencia : JTextField
+    - selectorTipoSonido : JComboBox<Sonido.tipoSonido>
+    - sonidoOriginal : JCheckBox
+    - sonidoMicrofono : JCheckBox
+    - sonidoBateria : JCheckBox
+    - campoMarcaVarios : JTextField
+    - campoEspecificacion : JTextField
+    - selectorTipoVarios : JComboBox<Varios.tipoVarios>
+    - variosOriginal : JCheckBox
+    - AZUL : Color {readOnly}
+    - FONDO : Color {readOnly}
+    - TEXTO : Color {readOnly}
+    + VentanaRegistroProducto(ventanaPadre : JFrame, inventario : Inventario)
+    - construirFormulario() : void
+    - agregarCampo(panel : JPanel, texto : String, componente : JComponent) : void
+    - crearPanelConsola() : JPanel
+    - crearPanelSonido() : JPanel
+    - crearPanelVarios() : JPanel
+    - obtenerNumero(campo : JTextField, nombreCampo : String) : int
+    - obtenerTexto(campo : JTextField, nombreCampo : String) : String
+    - guardarProducto() : void
+  }
+  class "main" as GuiMain {
+    + {static} main(args : String[]) : void
+  }
+  class PanelAdministrador {
+    - nombreEmpresa : String
+    - nitEmpresa : String
+    - estadoEmpresa : String
+    - usuarios : ArrayList<String[]>
+    - modeloUsuarios : DefaultTableModel
+    - modeloActividad : DefaultTableModel
+    + PanelAdministrador()
+    - actualizarTablaUsuarios() : void
+    - obtenerIndiceUsuarioSeleccionado() : int
+    - mostrarFormularioRegistro() : void
+    - verPerfilUsuario() : void
+    - editarUsuario() : void
+    - cambiarEstadoUsuario() : void
+    - guardarInformacionEmpresa() : boolean
+    - actualizarInformacionEmpresa() : void
+    - obtenerAdministradorPrincipal() : String
+    - cargarUsuariosIniciales() : void
+    - actualizarEstadisticas() : void
+    - actualizarInformacionGeneral() : void
+    - actualizarInterfazAdministrador() : void
+  }
+  class PanelAyuda {
+    - panelContenido : JPanel
+    - cardLayout : CardLayout
+    - campoBuscar : JTextField
+    + PanelAyuda()
+    - mostrarSeccion(seccion : String, boton : JButton) : void
+    - crearInicio() : JPanel
+    - crearGuias() : JPanel
+    - crearPreguntas() : JPanel
+    - crearProblemas() : JPanel
+    - crearSoporte() : JPanel
+    - crearAcerca() : JPanel
+    - buscarAyuda() : void
+  }
+  class PanelBuscar {
+    - tienda : Tienda {readOnly}
+    - inventario : Inventario {readOnly}
+    - campoBuscarProducto : JTextField
+    - filtroCategoria : JComboBox<String>
+    - filtroStock : JComboBox<String>
+    - modeloProductos : DefaultTableModel
+    - campoBuscarFactura : JTextField
+    - filtroMedioPago : JComboBox<String>
+    - modeloFacturas : DefaultTableModel
+    + PanelBuscar(tienda : Tienda)
+    - actualizarDetalleProducto() : void
+    - actualizarDetalleFactura() : void
+    - actualizarBusquedas() : void
+    - actualizarResumen() : void
+    - actualizarProductos() : void
+    - actualizarFacturas() : void
+    - activarEventos() : void
+  }
+  class PanelCaja {
+    - tienda : Tienda {readOnly}
+    - caja : Caja {readOnly}
+    - valorVendido : JLabel
+    - valorGanancia : JLabel
+    - valorFacturas : JLabel
+    - valorTicket : JLabel
+    - areaReporte : JTextArea
+    + PanelCaja(tienda : Tienda)
+    - actualizarInformacion() : void
+    - formatearPesos(valor : int) : String
+    - mostrarReporte(reporte : String) : void
+    - exportarFacturas() : void
+  }
+  class PanelCierreDia {
+    - tienda : Tienda {readOnly}
+    - caja : Caja {readOnly}
+    - panelGrafico : PanelGrafico
+    - formatoMoneda : NumberFormat {readOnly}
+    - etiquetaFecha : JLabel
+    - areaResumen : JTextArea
+    + PanelCierreDia(tienda : Tienda)
+    - crearPanelIndicadores() : JPanel
+    - crearPanelMediosPago() : JPanel
+    - crearPanelAnalisis() : JPanel
+    - actualizarDatos() : void
+  }
+  class PanelContabilidad {
+    - tienda : Tienda {readOnly}
+    - caja : Caja {readOnly}
+    - valorVendido : JLabel
+    - valorGanancia : JLabel
+    - valorFacturas : JLabel
+    - valorTicket : JLabel
+    - areaReporte : JTextArea
+    - graficoPagos : PanelGraficoPagos
+    + PanelContabilidad(tienda : Tienda)
+    - actualizarInformacion() : void
+    - formatearPesos(valor : int) : String
+    - mostrarReporte(reporte : String) : void
+  }
+  class PanelConfiguracion {
+    - preferencias : Preferences {readOnly}
+    - comboIdioma : JComboBox<String>
+    - comboMoneda : JComboBox<String>
+    - comboZonaHoraria : JComboBox<String>
+    - comboMedioPago : JComboBox<String>
+    - spinnerStockMinimo : JSpinner
+    - spinnerSaldoInicial : JSpinner
+    - spinnerTiempoInactividad : JSpinner
+    - radioTemaClaro : JRadioButton
+    - radioTemaOscuro : JRadioButton
+    + PanelConfiguracion()
+    - crearPanelGeneral() : JPanel
+    - crearPanelVentas() : JPanel
+    - crearPanelInventario() : JPanel
+    - crearPanelCaja() : JPanel
+    - crearPanelSeguridad() : JPanel
+    - crearPanelApariencia() : JPanel
+    - guardarPreferencias() : void
+    - guardarCasillas(contenedor : Container) : void
+    - cargarPreferencias() : void
+    - cargarCasillas(contenedor : Container) : void
+    - restablecerConfiguracion() : void
+  }
+
+  class "VentanaLogin.PanelOndas" as VentanaLoginOndas <<interna privada>> {
+    - oscuro : boolean {readOnly}
+    - logoFondo : Image
+    + PanelOndas(oscuro : boolean)
+  }
+  class "VentanaRegistro.PanelOndas" as VentanaRegistroOndas <<interna privada>> {
+    - oscuro : boolean {readOnly}
+    - logoFondo : Image
+    + PanelOndas(oscuro : boolean)
+  }
+  class "VentanaCambioContrasena.PanelOndas" as VentanaCambioContrasenaOndas <<interna privada>> {
+    - oscuro : boolean {readOnly}
+    - logoFondo : Image
+    + PanelOndas(oscuro : boolean)
+  }
+  class "VentanaPrincipal.IconoMenu" as IconoMenu <<interna privada>> {
+    - tipo : String
+    - color : Color
+    + IconoMenu(tipo : String, color : Color)
+  }
+  class "PanelCierreDia.PanelGrafico" as PanelGrafico <<interna privada>> {
+    + PanelGrafico()
+    # paintComponent(g : Graphics) : void
+  }
+  class "PanelContabilidad.PanelGraficoPagos" as PanelGraficoPagos <<interna privada>> {
+    + PanelGraficoPagos()
+    # paintComponent(g : Graphics) : void
+  }
+  class "PanelBuscar.RenderizadorEstado" as RenderizadorEstado <<interna privada>> {
+    + RenderizadorEstado()
+    + getTableCellRendererComponent(JTable, Object, boolean, boolean, int, int) : Component
+  }
+}
+
+package excepciones #FCEEEE {
+  class AppLabException {
+    + AppLabException(mensaje : String)
+    + AppLabException(mensaje : String, causa : Throwable)
+  }
+  class ArchivoCorruptoException {
+    + ArchivoCorruptoException(numeroLinea : int, detalle : String)
+    + ArchivoCorruptoException(mensaje : String)
+  }
+  class DatoInvalidoException {
+    + DatoInvalidoException(mensaje : String)
+  }
+  class FacturaVaciaException {
+    + FacturaVaciaException()
+    + FacturaVaciaException(mensaje : String)
+  }
+  class MedioPagoInvalidoException {
+    + MedioPagoInvalidoException()
+    + MedioPagoInvalidoException(mensaje : String)
+  }
+  class PersistenciaException {
+    + PersistenciaException(mensaje : String)
+    + PersistenciaException(mensaje : String, causa : Throwable)
+  }
+  class PosicionInvalidaException {
+    + PosicionInvalidaException(fila : int, columna : int)
+    + PosicionInvalidaException(mensaje : String)
+  }
+  class PrecioInvalidoException {
+    + PrecioInvalidoException(precioMinimo : int)
+    + PrecioInvalidoException(mensaje : String)
+  }
+  class ProductoDuplicadoException {
+    + ProductoDuplicadoException()
+    + ProductoDuplicadoException(mensaje : String)
+  }
+  class ProductoNoEncontradoException {
+    + ProductoNoEncontradoException()
+    + ProductoNoEncontradoException(mensaje : String)
+  }
+  class StockInsuficienteException {
+    + StockInsuficienteException(producto : String, disponible : int)
+    + StockInsuficienteException(mensaje : String)
+  }
+}
+
+class Main <<sin paquete>> {
+  + {static} main(args : String[]) : void
+  - {static} menuPrincipal(tienda : Tienda) : void
+  - {static} elegirProducto(tienda : Tienda, nombre : String) : int
+  - {static} menuInventario(tienda : Tienda) : void
+  - {static} registrarProducto(tienda : Tienda) : void
+  - {static} reponerProducto(tienda : Tienda) : void
+  - {static} retirarProducto(tienda : Tienda) : void
+  - {static} verCuadricula(tienda : Tienda) : void
+  - {static} menuVenta(tienda : Tienda) : void
+  - {static} menuBuscar(tienda : Tienda) : void
+  - {static} menuContabilidad(tienda : Tienda) : void
+}
+
+package "Java / Swing" #F2F4F7 {
+  class JFrame <<externa>>
+  class JPanel <<externa>>
+  class JDialog <<externa>>
+}
+class "java.lang.Exception" as JavaException <<externa>>
+
+Producto <|-- Consola
+Producto <|-- Sonido
+Producto <|-- Varios
+Sonido +-- TipoSonido
+Varios +-- TipoVarios
+Persistible <|.. ClientesPersistible
+Persistible <|.. ProductoPersistible
+Persistible <|.. FacturaPersistible
+Tienda *-- Inventario
+Tienda *-- Caja
+Tienda *-- Contabilidad
+Contabilidad --> Caja
+Contabilidad --> Inventario
+Inventario o-- "0..*" Producto
+ClientesPersistible --> Cliente
+ProductoPersistible --> Producto
+FacturaPersistible --> Factura
+Main ..> Tienda
+Main ..> Lector
+Main ..> Factura
+Tienda ..> Factura
+Tienda ..> ClientesPersistible
+Tienda ..> Cliente
+Factura ..> Producto
+Caja ..> Factura
+JFrame <|-- VentanaLogin
+JFrame <|-- VentanaRegistro
+JFrame <|-- VentanaCambioContrasena
+JFrame <|-- VentanaPrincipal
+JPanel <|-- PanelInventario
+JPanel <|-- PanelVentas
+JPanel <|-- PanelCompras
+JDialog <|-- VentanaRegistroProducto
+VentanaLogin ..> VentanaRegistro
+VentanaLogin ..> VentanaCambioContrasena
+VentanaPrincipal ..> VentanaLogin
+VentanaPrincipal *-- PanelInventario
+VentanaPrincipal *-- PanelVentas
+VentanaPrincipal *-- PanelCompras
+VentanaPrincipal *-- Tienda
+PanelInventario --> Inventario
+PanelInventario ..> VentanaRegistroProducto
+VentanaRegistroProducto --> Inventario
+PanelVentas --> Tienda
+PanelCompras --> Tienda
+PanelCompras --> Inventario
+PanelVentas *-- "0..*" ItemCarrito
+ItemCarrito --> Producto
+PanelVentas ..> Factura
+JavaException <|-- AppLabException
+AppLabException <|-- ArchivoCorruptoException
+AppLabException <|-- DatoInvalidoException
+AppLabException <|-- FacturaVaciaException
+AppLabException <|-- MedioPagoInvalidoException
+AppLabException <|-- PersistenciaException
+AppLabException <|-- PosicionInvalidaException
+AppLabException <|-- PrecioInvalidoException
+AppLabException <|-- ProductoDuplicadoException
+AppLabException <|-- ProductoNoEncontradoException
+AppLabException <|-- StockInsuficienteException
+
+ClientesPersistible o-- "0..*" Cliente : clientes
+ProductoPersistible o-- "0..*" Producto : productos
+Tienda ..> Producto
+Tienda ..> Consola
+Tienda ..> Sonido
+Tienda ..> Varios
+Inventario ..> Consola
+Inventario ..> Sonido
+Inventario ..> Varios
+Inventario ..> TipoSonido
+Inventario ..> TipoVarios
+Contabilidad ..> Producto
+ProductoPersistible ..> Consola
+ProductoPersistible ..> Sonido
+ProductoPersistible ..> Varios
+VentanaRegistro --> JFrame
+VentanaCambioContrasena --> JFrame
+PanelInventario ..> Producto
+PanelCompras ..> Producto
+PanelVentas ..> Producto
+VentanaRegistroProducto ..> Consola
+VentanaRegistroProducto ..> Sonido
+VentanaRegistroProducto ..> Varios
+VentanaRegistroProducto ..> DatoInvalidoException
+VentanaRegistroProducto ..> ProductoDuplicadoException
+PanelInventario ..> ProductoNoEncontradoException
+Inventario ..> DatoInvalidoException
+Inventario ..> ProductoDuplicadoException
+Inventario ..> ProductoNoEncontradoException
+Tienda ..> DatoInvalidoException
+Tienda ..> ProductoDuplicadoException
+Tienda ..> ProductoNoEncontradoException
+ProductoPersistible ..> ArchivoCorruptoException
+ProductoPersistible ..> PersistenciaException
+FacturaPersistible ..> FacturaVaciaException
+FacturaPersistible ..> PersistenciaException
+
+class JLabel <<externa>>
+interface Icon <<externa>>
+interface TableCellRenderer <<externa>>
+class "java.util.prefs.Preferences" as Preferences <<externa>>
+VentanaLogin +-- VentanaLoginOndas
+JPanel <|-- VentanaLoginOndas
+VentanaRegistro +-- VentanaRegistroOndas
+JPanel <|-- VentanaRegistroOndas
+VentanaCambioContrasena +-- VentanaCambioContrasenaOndas
+JPanel <|-- VentanaCambioContrasenaOndas
+Icon <|.. IconoMenu
+VentanaPrincipal +-- IconoMenu
+VentanaPrincipal *-- PanelCaja
+JPanel <|-- PanelCaja
+PanelCaja --> Tienda
+VentanaPrincipal *-- PanelContabilidad
+JPanel <|-- PanelContabilidad
+PanelContabilidad --> Tienda
+VentanaPrincipal *-- PanelCierreDia
+JPanel <|-- PanelCierreDia
+PanelCierreDia --> Tienda
+VentanaPrincipal *-- PanelBuscar
+JPanel <|-- PanelBuscar
+PanelBuscar --> Tienda
+PanelCaja --> Caja
+PanelContabilidad --> Caja
+PanelCierreDia --> Caja
+PanelBuscar --> Inventario
+PanelBuscar +-- RenderizadorEstado
+JLabel <|-- RenderizadorEstado
+TableCellRenderer <|.. RenderizadorEstado
+PanelCierreDia *-- PanelGrafico
+PanelContabilidad *-- PanelGraficoPagos
+JPanel <|-- PanelGrafico
+JPanel <|-- PanelGraficoPagos
+VentanaPrincipal *-- PanelAdministrador
+JPanel <|-- PanelAdministrador
+VentanaPrincipal *-- PanelConfiguracion
+JPanel <|-- PanelConfiguracion
+VentanaPrincipal *-- PanelAyuda
+JPanel <|-- PanelAyuda
+PanelConfiguracion --> Preferences
+caption Miembros seleccionados en la interfaz nueva; núcleo y excepciones detallados.
