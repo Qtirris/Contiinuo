@@ -1,9 +1,5 @@
 package modelo;
 import java.util.ArrayList;
-import java.io.FileWriter;
-import java.io.PrintWriter;
-import java.io.IOException;
-
 
 public class Factura{
   private static ArrayList<Factura> registro = new ArrayList<>();
@@ -14,7 +10,6 @@ public class Factura{
   private int ganancia=0;
   private String medioDePago;
   private String detalle="";
-  private static int contaFacturas =0;
 // atributos de la claseeeeeee
   //cambiarlas de estaticas tipo string a tipo facturas, mirar a futuro..........o ya
   // el atributo detalle es para almacenar los productos en el metodo de agregaritem para que luego se impriman en la factura
