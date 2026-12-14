@@ -77,10 +77,10 @@ public class FacturaPersistible implements Persistible {
         factura = parsearFactura(ultima, "La última línea está dañada");
     }
 
-    public void importarConExcepcion() throws PersistenciaException {
+    public void exportarConExcepcion() throws PersistenciaException {
         ultimoError = "";
         asegurarDirectorioPadre();
-        try (PrintWriter pw = new PrintWriter(new FileWriter(ruta.toFile(), false))) {
+        try (PrintWriter pw = new PrintWriter(new FileWriter(ruta.toFile(), true))) {
             for (Factura f : Factura.getRegistro()) {
                 if (f != null) {
                     pw.println(formatearLinea(f));
@@ -96,7 +96,7 @@ public class FacturaPersistible implements Persistible {
         }
     }
 
-    public void exportarConExcepcion() throws PersistenciaException {
+    public void importarConExcepcion() throws PersistenciaException {
         ultimoError = "";
         if (!Files.exists(ruta)) {
             return;
@@ -115,6 +115,7 @@ public class FacturaPersistible implements Persistible {
             throw new PersistenciaException(ultimoError, e);
         }
 
+        Factura.terminarDia();
         for (Factura f : leidas) {
             Factura.guardar(f);
         }
