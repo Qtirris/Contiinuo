@@ -31,12 +31,19 @@ De lo contrario será necesario que primero compile todas las clases en la carpe
 
 ### Uso de Contiinuo
 
-1. Primero será necesario que registre los productos que ya hayan en el local a través del menú : *`1. Administrar Inventario`* $\rightarrow$ *`1. Registrar Producto`* y llene los datos que se le solicitan.
+1. Si no deseas crear una cuenta nueva, puedes iniciar sesión con las credenciales por defecto:
 
-2. Una vez tenga productos registrados, pued eintregar al apartado *`2. Registrar Venta`*, llenar los datos solicitados y se le genererá e imprimirá en pantalla la factura correspondiente.
+* **Correo:** `admin@contiinuo.com`
+* **Contraseña:** `admin1234`
 
-3. Una vez haya registrado ventas, puede revisar algunas estadisticas en el apartado de *`5. Contabilidad`*, dentro de las cuales puede ver las ganancias totales el dia o el dinero total que entró a la caja en el día.
+2. Una vez hayas iniciado sesión podrás acceder a los distintos paneles que tiene Contiinuo. Empieza registrando los Productos en el Inventario.
+   
+3. Para registrar una venta haz ingresa al apartado *`Registrar una factura`* e ingresa los productos a vender.
 
-4. Con la opción *`4. Cerrar día`*, puede ver el reporte final del día donde puede ver la cantidad de facturas emitidas, la ganancia o el ticket promedio.
+4. En el apartado de *`Compras`* podrás actualizar la cantidad y precio de compra de los productos en el Invebtario.
 
-5. Finalmente no olvide explorar el resto de opciones con las que cuenta `Contiinuo`.
+5. En el apartado de *`Inventario`* verás todos los productos regsitrados.
+
+6. En los apartados *`Caja`*, *`Contabilidad`* y *`Cierre del dia`* podrás información sobre las ventas, ganancias, etc...
+
+7. Finalmente no olvides explorar als demás opciones que ofrece *`Contiinuo`*.
